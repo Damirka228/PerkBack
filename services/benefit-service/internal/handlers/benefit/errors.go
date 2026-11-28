@@ -104,3 +104,16 @@ func cancelError(err error) error {
 	}
 	return status.Error(codes.Internal, "failed to cancel cashback")
 }
+
+func monthlyLimitError(err error) error {
+	switch {
+	case errors.Is(err, usecase.ErrUserIDEmpty):
+		return status.Error(codes.InvalidArgument, "user id is required")
+	case errors.Is(err, context.Canceled):
+		return status.Error(codes.Canceled, "request canceled")
+	case errors.Is(err, context.DeadlineExceeded):
+		return status.Error(codes.DeadlineExceeded, "request deadline exceeded")
+	default:
+		return status.Error(codes.Internal, "failed to get monthly limit")
+	}
+}

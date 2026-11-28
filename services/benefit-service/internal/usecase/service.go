@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/Damirka228/PerkBack/services/benefit-service/internal/domain"
@@ -28,22 +29,28 @@ type CashbackSetter interface {
 	CancelCashback(ctx context.Context, orderID, userID string) error
 }
 
+type MonthlyLimitReader interface {
+	GetMonthlyLimit(ctx context.Context, userID string, periodStart time.Time) (domain.MonthlyLimit, error)
+}
+
 type Service struct {
 	optionsProvider         OptionsProvider
 	cashbackReserver        CashbackReserver
 	cashabackSetter         CashbackSetter
 	userProvider            UserProvider
+	monthlyLimitReader      MonthlyLimitReader
 	selectedCategoryRateBPS int64
 	timeNow                 func() time.Time
 }
 
-func NewService(optionsProvider OptionsProvider, cashbackReserver CashbackReserver, cashbackSetter CashbackSetter, userProvider UserProvider, selectedCategoryRateBPS int64) *Service {
+func NewService(optionsProvider OptionsProvider, cashbackReserver CashbackReserver, cashbackSetter CashbackSetter, userProvider UserProvider, monthlyLimitReader MonthlyLimitReader, selectedCategoryRateBPS int64) *Service {
 	return &Service{
 		optionsProvider:         optionsProvider,
 		cashbackReserver:        cashbackReserver,
 		cashabackSetter:         cashbackSetter,
 		userProvider:            userProvider,
 		selectedCategoryRateBPS: selectedCategoryRateBPS,
+		monthlyLimitReader:      monthlyLimitReader,
 		timeNow:                 time.Now,
 	}
 }
@@ -127,4 +134,23 @@ func (s *Service) CancelCashback(ctx context.Context, orderID, userID string) er
 		return fmt.Errorf("cancel order: %w", err)
 	}
 	return nil
+}
+
+func (s *Service) GetMonthlyLimit(ctx context.Context, userID string) (domain.MonthlyLimit, error) {
+	if strings.TrimSpace(userID) == "" {
+		return domain.MonthlyLimit{}, ErrUserIDEmpty
+	}
+	now := s.timeNow().UTC()
+	periodStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	limit, err := s.monthlyLimitReader.GetMonthlyLimit(ctx, userID, periodStart)
+	if errors.Is(err, domain.ErrMonthlyLimitNotFound) {
+		return domain.MonthlyLimit{
+			PeriodStart: periodStart,
+			LimitKop:    domain.DefaultMonthlyLimitKop,
+		}, nil
+	}
+	if err != nil {
+		return domain.MonthlyLimit{}, fmt.Errorf("get monthly limit: %w", err)
+	}
+	return limit, nil
 }

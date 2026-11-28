@@ -139,7 +139,7 @@ func TestCalculateSuccess(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			provider := &optionsProviderTest{variants: tc.variants}
-			service := usecase.NewService(provider, nil, nil, &userProviderTest{}, 500)
+			service := usecase.NewService(provider, nil, nil, &userProviderTest{}, nil, 500)
 
 			ctx := t.Context()
 			input := usecase.CalculateInput{
@@ -242,7 +242,7 @@ func TestCalculateErrors(t *testing.T) {
 				variants: tc.variants,
 				err:      tc.providerErr,
 			}
-			service := usecase.NewService(provider, nil, nil, &userProviderTest{}, 500)
+			service := usecase.NewService(provider, nil, nil, &userProviderTest{}, nil, 500)
 
 			result, err := service.Calculate(t.Context(), usecase.CalculateInput{
 				UserID:            "user-1",
@@ -266,7 +266,7 @@ func TestCalculateErrors(t *testing.T) {
 func TestCalculateEmptyCategorySkipsProviders(t *testing.T) {
 	options := &optionsProviderTest{}
 	profiles := &userProviderTest{}
-	service := usecase.NewService(options, nil, nil, profiles, 500)
+	service := usecase.NewService(options, nil, nil, profiles, nil, 500)
 
 	_, err := service.Calculate(t.Context(), usecase.CalculateInput{UserID: "user-1", PurchaseAmountKop: 100_000})
 	if !errors.Is(err, domain.ErrNotCategory) {
@@ -289,7 +289,7 @@ func TestCalculateEmptyOptions(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			provider := &optionsProviderTest{variants: tc.variants}
-			service := usecase.NewService(provider, nil, nil, &userProviderTest{}, 500)
+			service := usecase.NewService(provider, nil, nil, &userProviderTest{}, nil, 500)
 
 			result, err := service.Calculate(t.Context(), usecase.CalculateInput{
 				UserID:            "user-1",

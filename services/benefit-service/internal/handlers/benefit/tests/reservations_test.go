@@ -47,7 +47,7 @@ func TestReserveCashbackErrors(t *testing.T) {
 						err = fmt.Errorf("usecase operation: %w", err)
 					}
 					return domain.CashbackReservation{AmountKop: 2_000}, err
-				}), nil)
+				}), nil, nil)
 				response, err := handler.ReserveCashback(t.Context(), &benefitv1.ReserveCashbackRequest{
 					OrderId: "order-1", UserId: "user-1", PurchaseAmountKopecks: 100_000,
 				})
@@ -68,7 +68,7 @@ func TestReserveCashbackErrors(t *testing.T) {
 func TestReserveCashbackMapsUserServiceUnavailable(t *testing.T) {
 	handler := benefit.NewHandler(nil, reserverFunc(func(context.Context, string, usecase.CalculateInput) (domain.CashbackReservation, error) {
 		return domain.CashbackReservation{}, fmt.Errorf("reserve cashback: %w", domain.ErrUserServiceUnavailable)
-	}), nil)
+	}), nil, nil)
 
 	got, err := handler.ReserveCashback(t.Context(), &benefitv1.ReserveCashbackRequest{})
 	if got != nil || status.Code(err) != codes.Unavailable {
@@ -100,7 +100,7 @@ func TestReserveCashbackMapsRequestAndSavedResult(t *testing.T) {
 						want, orderID, input)
 				}
 				return domain.CashbackReservation{AmountKop: tt.amount, Result: tt.result}, nil
-			}), nil)
+			}), nil, nil)
 			response, err := handler.ReserveCashback(ctx, &benefitv1.ReserveCashbackRequest{
 				OrderId: "order-1", UserId: "user-1", ShopId: "shop-42",
 				CategoryId: "groceries", PurchaseAmountKopecks: 100_000,
@@ -131,7 +131,7 @@ func TestReserveCashbackNilRequestUsesGetters(t *testing.T) {
 			t.Errorf("nil request produced order=%q and input=%+v, want zero values", orderID, input)
 		}
 		return domain.CashbackReservation{}, usecase.ErrOrderIDEmpty
-	}), nil)
+	}), nil, nil)
 	response, err := handler.ReserveCashback(t.Context(), nil)
 	if response != nil || status.Code(err) != codes.InvalidArgument || calls != 1 {
 		t.Fatalf("nil request: response=%v, error=%v, calls=%d; want nil, InvalidArgument, 1", response, err, calls)

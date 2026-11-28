@@ -2,6 +2,7 @@ package benefit
 
 import (
 	"context"
+	"time"
 
 	benefitv1 "github.com/Damirka228/PerkBack/gen/go/benefit/v1"
 	"github.com/Damirka228/PerkBack/services/benefit-service/internal/domain"
@@ -21,18 +22,24 @@ type CashbackSetter interface {
 	CancelCashback(ctx context.Context, orderID, userID string) error
 }
 
-type Handler struct {
-	benefitv1.UnimplementedBenefitServiceServer
-	calculator Calculator
-	reserver   CashbackReserver
-	setter     CashbackSetter
+type MonthlyLimitGetter interface {
+	GetMonthlyLimit(ctx context.Context, userID string) (domain.MonthlyLimit, error)
 }
 
-func NewHandler(calculator Calculator, reserver CashbackReserver, setter CashbackSetter) *Handler {
+type Handler struct {
+	benefitv1.UnimplementedBenefitServiceServer
+	calculator         Calculator
+	reserver           CashbackReserver
+	setter             CashbackSetter
+	monthlyLimitGetter MonthlyLimitGetter
+}
+
+func NewHandler(calculator Calculator, reserver CashbackReserver, setter CashbackSetter, monthlyLimitGetter MonthlyLimitGetter) *Handler {
 	return &Handler{
-		calculator: calculator,
-		reserver:   reserver,
-		setter:     setter,
+		calculator:         calculator,
+		reserver:           reserver,
+		setter:             setter,
+		monthlyLimitGetter: monthlyLimitGetter,
 	}
 }
 
@@ -106,4 +113,18 @@ func (h *Handler) CancelCashback(ctx context.Context, req *benefitv1.CancelCashb
 		return nil, cancelError(err)
 	}
 	return &benefitv1.CancelCashbackResponse{}, nil
+}
+
+func (h *Handler) GetMonthlyLimit(ctx context.Context, req *benefitv1.GetMonthlyLimitRequest) (*benefitv1.GetMonthlyLimitResponse, error) {
+	limit, err := h.monthlyLimitGetter.GetMonthlyLimit(ctx, req.GetUserId())
+	if err != nil {
+		return nil, monthlyLimitError(err)
+	}
+	return &benefitv1.GetMonthlyLimitResponse{
+		PeriodStart:      limit.PeriodStart.Format(time.DateOnly),
+		LimitKopecks:     limit.LimitKop,
+		ReservedKopecks:  limit.ReservedKop,
+		CreditedKopecks:  limit.CreditedKop,
+		AvailableKopecks: limit.LimitKop - limit.ReservedKop - limit.CreditedKop,
+	}, nil
 }

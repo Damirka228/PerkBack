@@ -16,4 +16,5 @@ var (
 	ErrNotCategory            = errors.New("category is empty")
 	ErrNoOptions              = errors.New("no benefit options")
 	ErrInvalidRemainingLimit  = errors.New("remaining cashback limit must be non-negative")
+	ErrMonthlyLimitNotFound   = errors.New("monthly cashback limit not found")
 )

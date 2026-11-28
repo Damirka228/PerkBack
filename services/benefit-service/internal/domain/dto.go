@@ -4,6 +4,8 @@ import "time"
 
 type PersonalizationStatus string
 
+const DefaultMonthlyLimitKop int64 = 100_000
+
 const (
 	PersonalizationApplied     PersonalizationStatus = "APPLIED"
 	PersonalizationNotApplied  PersonalizationStatus = "NOT_APPLIED"
@@ -43,4 +45,11 @@ type ReservationResult struct {
 	DiscountKop         int64
 	PayableKop          int64
 	ReservedCashbackKop int64
+}
+
+type MonthlyLimit struct {
+	PeriodStart time.Time
+	LimitKop    int64
+	ReservedKop int64
+	CreditedKop int64
 }

@@ -125,7 +125,7 @@ func TestReserveCashbackSuccess(t *testing.T) {
 			}
 			repository := &fakeCashbackReserver{created: want}
 			profiles := &userProviderTest{}
-			service := usecase.NewService(provider, repository, nil, profiles, 500)
+			service := usecase.NewService(provider, repository, nil, profiles, nil, 500)
 			ctx := t.Context()
 
 			before := time.Now().UTC()
@@ -192,7 +192,7 @@ func TestReserveCashbackValidationDoesNotCallDependencies(t *testing.T) {
 			provider := &optionsProviderTest{variants: []usecase.BestVariant{{RateBPS: 500}}}
 			repository := &fakeCashbackReserver{}
 			profiles := &userProviderTest{}
-			service := usecase.NewService(provider, repository, nil, profiles, 500)
+			service := usecase.NewService(provider, repository, nil, profiles, nil, 500)
 
 			got, err := service.ReserveCashback(t.Context(), tt.orderID, input)
 			if got != (domain.CashbackReservation{}) || !errors.Is(err, tt.wantErr) {
@@ -243,7 +243,7 @@ func TestReserveCashbackCalculationErrorDoesNotCreateReservation(t *testing.T) {
 			input.PurchaseAmountKop = tt.purchase
 			provider := &optionsProviderTest{variants: tt.variants, err: tt.providerErr}
 			repository := &fakeCashbackReserver{}
-			service := usecase.NewService(provider, repository, nil, &userProviderTest{}, 500)
+			service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, 500)
 
 			ctx := t.Context()
 			got, err := service.ReserveCashback(ctx, "order-1", input)
@@ -278,7 +278,7 @@ func TestReserveCashbackPreservesRepositoryError(t *testing.T) {
 			provider := &optionsProviderTest{variants: []usecase.BestVariant{{RateBPS: 500}}}
 			// A repository result must not be reported as success alongside an error.
 			repository := &fakeCashbackReserver{created: domain.CashbackReservation{AmountKop: 2_000}, err: tt.err}
-			service := usecase.NewService(provider, repository, nil, &userProviderTest{}, 500)
+			service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, 500)
 			ctx := t.Context()
 
 			got, err := service.ReserveCashback(ctx, "order-1", reservationInput())
@@ -301,7 +301,7 @@ func TestReserveCashbackPreservesRepositoryError(t *testing.T) {
 func TestCalculateDoesNotReserveCashback(t *testing.T) {
 	provider := &optionsProviderTest{variants: []usecase.BestVariant{{RateBPS: 500}}}
 	repository := &fakeCashbackReserver{}
-	service := usecase.NewService(provider, repository, nil, &userProviderTest{}, 500)
+	service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, 500)
 
 	got, err := service.Calculate(t.Context(), reservationInput())
 	want := domain.OptionResult{
