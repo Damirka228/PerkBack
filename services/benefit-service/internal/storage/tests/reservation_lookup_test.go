@@ -54,6 +54,9 @@ func TestGetReservByOrderIDReadsExactOrderWithoutWritesIntegration(t *testing.T)
 						got.AmountKop != want.Amount || got.Status != want.Status {
 						t.Errorf("GetReservByOrderID(%q) = %+v, want %+v", want.OrderID, got, want)
 					}
+					if got.Result != nil {
+						t.Errorf("GetReservByOrderID(%q) returned result details for a legacy row: %+v", want.OrderID, got.Result)
+					}
 				}
 			}
 			got, err := fixture.GetReservByOrderID(ctx, "missing-order")

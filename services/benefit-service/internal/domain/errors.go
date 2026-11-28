@@ -14,4 +14,6 @@ var (
 	ErrProfileNotFound        = errors.New("user profile not found")
 	ErrUserServiceUnavailable = errors.New("user-service unavailable")
 	ErrNotCategory            = errors.New("category is empty")
+	ErrNoOptions              = errors.New("no benefit options")
+	ErrInvalidRemainingLimit  = errors.New("remaining cashback limit must be non-negative")
 )

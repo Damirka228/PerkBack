@@ -29,9 +29,9 @@ func seedSettlement(t *testing.T, fixture *storageFixture) (monthlyLimitRow, []r
 	}
 	ctx := storageTestContext(t)
 	for _, order := range orders {
-		got, err := fixture.ReserveCashback(ctx, order.OrderID, order.UserID, period, order.Amount)
-		if err != nil || got != order.Amount {
-			t.Fatalf("seed ReserveCashback(%q) = (%d, %v), want (%d, nil)", order.OrderID, got, err, order.Amount)
+		got, err := fixture.ReserveCashback(ctx, order.OrderID, order.UserID, period, cashbackOnly(order.Amount))
+		if err != nil || got.AmountKop != order.Amount {
+			t.Fatalf("seed ReserveCashback(%q) = (%+v, %v), want cashback %d", order.OrderID, got, err, order.Amount)
 		}
 		limit.Reserved += order.Amount
 	}

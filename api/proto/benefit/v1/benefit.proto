@@ -43,6 +43,8 @@ message ReserveCashbackRequest {
 
 message ReserveCashbackResponse {
   int64 reserved_cashback_kopecks = 1;
+  optional int64 discount_kopecks = 2;
+  optional int64 payable_kopecks = 3;
 }
 
 message ConfirmCashbackRequest {

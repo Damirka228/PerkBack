@@ -1,23 +1,16 @@
 package storage_test
 
 import (
-	"context"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/Damirka228/PerkBack/services/benefit-service/internal/domain"
 	"github.com/jackc/pgx/v5"
 )
 
-// Keep this contract in the test so the suite compiles before the method is
-// implemented. With PostgreSQL enabled, a missing method is a failure, not a skip.
-type cashbackReserver interface {
-	ReserveCashback(
-		ctx context.Context,
-		orderID, userID string,
-		periodStart time.Time,
-		requestedKopecks int64,
-	) (int64, error)
+func cashbackOnly(amount int64) []domain.OptionResult {
+	return []domain.OptionResult{{CashbackKop: amount}}
 }
 
 func TestReserveCashbackSharesRemainingLimitAndIsIdempotentIntegration(t *testing.T) {
@@ -33,11 +26,6 @@ func TestReserveCashbackSharesRemainingLimitAndIsIdempotentIntegration(t *testin
 	`, userID, periodStart)
 	if err != nil {
 		t.Fatalf("seed monthly limit: %v", err)
-	}
-
-	reserver, ok := any(fixture.Storage).(cashbackReserver)
-	if !ok {
-		t.Fatal("Storage must implement ReserveCashback(context.Context, string, string, time.Time, int64) (int64, error)")
 	}
 
 	type reservationRow struct {
@@ -75,12 +63,12 @@ func TestReserveCashbackSharesRemainingLimitAndIsIdempotentIntegration(t *testin
 	}
 	// Steps deliberately share state and run sequentially.
 	for _, step := range steps {
-		got, err := reserver.ReserveCashback(ctx, step.orderID, userID, periodStart, 5_000)
+		got, err := fixture.ReserveCashback(ctx, step.orderID, userID, periodStart, cashbackOnly(5_000))
 		if err != nil {
 			t.Fatalf("%s: ReserveCashback(): %v", step.name, err)
 		}
-		if got != step.wantAmount {
-			t.Fatalf("%s: reserved amount = %d, want %d", step.name, got, step.wantAmount)
+		if got.AmountKop != step.wantAmount {
+			t.Fatalf("%s: reserved amount = %d, want %d", step.name, got.AmountKop, step.wantAmount)
 		}
 
 		// Read through an independent pool: uncommitted changes must not count
@@ -120,4 +108,81 @@ func TestReserveCashbackSharesRemainingLimitAndIsIdempotentIntegration(t *testin
 			t.Fatalf("%s: reservations = %+v, want %+v", step.name, gotRows, step.wantRows)
 		}
 	}
+}
+
+func TestReserveCashbackChoosesBestOptionUsingRemainingLimitIntegration(t *testing.T) {
+	fixture := newIntegrationStorage(t)
+	ctx := storageTestContext(t)
+	period := reservationTestPeriod()
+	limit := monthlyLimitRow{"user-1", period.Format(time.DateOnly), 100_000, 0, 94_000}
+	seedMonthlyLimit(t, fixture, limit)
+
+	options := []domain.OptionResult{
+		{PayableKop: 100_000, CashbackKop: 5_000},
+		{DiscountKop: 2_000, PayableKop: 98_000},
+	}
+	assertResult := func(operation string, got domain.CashbackReservation, err error, want domain.ReservationResult) {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%s: %v", operation, err)
+		}
+		if got.Result == nil || *got.Result != want {
+			t.Fatalf("%s: reservation details = %+v, want %+v", operation, got.Result, want)
+		}
+		if got.AmountKop != want.ReservedCashbackKop || got.UserID != limit.UserID ||
+			got.Status != "reserved" || got.PeriodStart.Format(time.DateOnly) != limit.Period {
+			t.Errorf("%s: wrong reservation metadata: %+v", operation, got)
+		}
+	}
+
+	got, err := fixture.ReserveCashback(ctx, "order-1", limit.UserID, period, options)
+	first := domain.ReservationResult{PayableKop: 100_000, ReservedCashbackKop: 5_000}
+	assertResult("first reserve", got, err, first)
+
+	// Only 1000 is left, so the 2000 discount wins without consuming it.
+	got, err = fixture.ReserveCashback(ctx, "order-2", limit.UserID, period, options)
+	second := domain.ReservationResult{DiscountKop: 2_000, PayableKop: 98_000}
+	assertResult("second reserve", got, err, second)
+
+	for _, saved := range []struct {
+		order string
+		want  domain.ReservationResult
+	}{{"order-1", first}, {"order-2", second}} {
+		got, err := fixture.GetReservByOrderID(ctx, saved.order)
+		assertResult("lookup "+saved.order, got, err, saved.want)
+	}
+
+	changedOptions := []domain.OptionResult{{DiscountKop: 20_000, PayableKop: 80_000, CashbackKop: 8_000}}
+	got, err = fixture.ReserveCashback(ctx, "order-2", limit.UserID, period, changedOptions)
+	assertResult("replay with different options", got, err, second)
+
+	limit.Reserved = 5_000
+	assertReservationState(t, fixture, []monthlyLimitRow{limit}, []reservationRow{
+		{"order-1", limit.UserID, limit.Period, 5_000, "reserved"},
+		{"order-2", limit.UserID, limit.Period, 0, "reserved"},
+	})
+}
+
+func TestReserveCashbackReplaysLegacyReservationIntegration(t *testing.T) {
+	fixture := newIntegrationStorage(t)
+	ctx := storageTestContext(t)
+	period := reservationTestPeriod()
+	limit := monthlyLimitRow{"user-1", period.Format(time.DateOnly), 100_000, 2_000, 0}
+	seedMonthlyLimit(t, fixture, limit)
+
+	// A legacy row has a cashback amount but neither result detail.
+	if _, err := fixture.pool.Exec(ctx, `
+		INSERT INTO cashback_reservations (order_id, user_id, period_start, amount_kopecks)
+		VALUES ($1, $2, $3, 2000)
+	`, "order-1", limit.UserID, period); err != nil {
+		t.Fatalf("seed legacy reservation: %v", err)
+	}
+
+	got, err := fixture.ReserveCashback(ctx, "order-1", limit.UserID, period, cashbackOnly(5_000))
+	if err != nil || got.AmountKop != 2_000 || got.Result != nil {
+		t.Fatalf("replay = (%+v, %v), want cashback 2000 with no result details", got, err)
+	}
+	assertReservationState(t, fixture, []monthlyLimitRow{limit}, []reservationRow{
+		{"order-1", limit.UserID, limit.Period, 2_000, "reserved"},
+	})
 }

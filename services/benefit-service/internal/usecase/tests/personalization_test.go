@@ -102,12 +102,12 @@ func TestReserveCashbackDoesNotPersistFallback(t *testing.T) {
 	ctx := t.Context()
 	profiles := &userProviderTest{err: domain.ErrUserServiceUnavailable}
 	options := &optionsProviderTest{variants: []usecase.BestVariant{{RateBPS: 100}}}
-	repo := &fakeCashbackReserver{amount: 1_000}
+	repo := &fakeCashbackReserver{}
 	service := usecase.NewService(options, repo, nil, profiles, 500)
 
 	got, err := service.ReserveCashback(ctx, "order-1", reservationInput())
-	if got != 0 || !errors.Is(err, domain.ErrUserServiceUnavailable) {
-		t.Fatalf("ReserveCashback() = (%d, %v), want (0, %v)", got, err, domain.ErrUserServiceUnavailable)
+	if got != (domain.CashbackReservation{}) || !errors.Is(err, domain.ErrUserServiceUnavailable) {
+		t.Fatalf("ReserveCashback() = (%+v, %v), want empty reservation and %v", got, err, domain.ErrUserServiceUnavailable)
 	}
 	assertReservationLookup(t, repo, ctx, "order-1")
 	if len(repo.calls) != 0 {

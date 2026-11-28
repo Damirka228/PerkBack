@@ -80,8 +80,8 @@ func TestReserveCashbackConcurrentIntegration(t *testing.T) {
 				go func(client *storagepkg.Storage, orderID string) {
 					defer wg.Done()
 					<-start
-					amount, err := client.ReserveCashback(ctx, orderID, limit.UserID, reservationTestPeriod(), 5_000)
-					results <- result{orderID, amount, err}
+					reservation, err := client.ReserveCashback(ctx, orderID, limit.UserID, reservationTestPeriod(), cashbackOnly(5_000))
+					results <- result{orderID, reservation.AmountKop, err}
 				}(client, tt.orderIDs[i])
 			}
 			close(start)

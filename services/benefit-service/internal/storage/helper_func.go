@@ -126,38 +126,44 @@ func getOrCreateMonthlyLimitForUpdate(ctx context.Context, tx pgx.Tx, userID str
 
 func findReservation(ctx context.Context, tx pgx.Tx, orderID string) (cashbackReservation, error) {
 	const query = `
-		SELECT user_id, period_start, amount_kopecks, status
+		SELECT user_id, period_start, amount_kopecks, status, discount_kopecks, payable_kopecks
 		FROM cashback_reservations
 		WHERE order_id = $1
 	`
 	var reservation cashbackReservation
+	var discount, payable *int64
 	err := tx.QueryRow(ctx, query, orderID).Scan(
-		&reservation.userID, &reservation.periodStart, &reservation.amountKopecks, &reservation.status,
+		&reservation.userID, &reservation.periodStart, &reservation.amountKopecks, &reservation.status, &discount, &payable,
 	)
+	if err != nil {
+		return cashbackReservation{}, err
+	}
+	if discount != nil && payable != nil {
+		reservation.result = &domain.ReservationResult{
+			DiscountKop:         *discount,
+			PayableKop:          *payable,
+			ReservedCashbackKop: reservation.amountKopecks,
+		}
+	}
 	return reservation, err
 }
 
-func calculateReservationAmount(limit monthlyLimit, requestedKopecks int64) int64 {
-	available := limit.limitKopecks - limit.reservedKopecks - limit.creditedKopecks
-	return min(requestedKopecks, available)
-}
-
-func saveReservation(ctx context.Context, tx pgx.Tx, orderID, userID string, periodStart time.Time, amountKopecks int64) error {
+func saveReservation(ctx context.Context, tx pgx.Tx, orderID, userID string, periodStart time.Time, result domain.ReservationResult) error {
 	const updateQuery = `
 		UPDATE cashback_monthly_limits
 		SET reserved_kopecks = reserved_kopecks + $1
 		WHERE user_id = $2 AND period_start = $3
 	`
-	if _, err := tx.Exec(ctx, updateQuery, amountKopecks, userID, periodStart); err != nil {
+	if _, err := tx.Exec(ctx, updateQuery, result.ReservedCashbackKop, userID, periodStart); err != nil {
 		return fmt.Errorf("sql query update limits: %w", err)
 	}
 
 	const insertQuery = `
 		INSERT INTO cashback_reservations
-		(order_id, user_id, period_start, amount_kopecks)
-		VALUES ($1, $2, $3, $4)
+		(order_id, user_id, period_start, amount_kopecks, discount_kopecks, payable_kopecks)
+		VALUES ($1, $2, $3, $4, $5, $6)
 	`
-	if _, err := tx.Exec(ctx, insertQuery, orderID, userID, periodStart, amountKopecks); err != nil {
+	if _, err := tx.Exec(ctx, insertQuery, orderID, userID, periodStart, result.ReservedCashbackKop, result.DiscountKop, result.PayableKop); err != nil {
 		return fmt.Errorf("insert cashback reservation: %w", err)
 	}
 	return nil

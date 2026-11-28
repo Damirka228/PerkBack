@@ -69,6 +69,7 @@ func newIntegrationStorage(t *testing.T) *storageFixture {
 	for _, name := range []string{
 		"000001_create_cashback_monthly_limits.up.sql",
 		"000002_create_cashback_reservations.up.sql",
+		"000003_add_reservation_result.up.sql",
 	} {
 		sql, err := os.ReadFile(filepath.Join(filepath.Dir(source), "../../../migrations", name))
 		if err != nil {
