@@ -37,3 +37,24 @@ func CalculateOptions(payableKop int64, discountKop int64, rateBPS int64) (Optio
 		CashbackKop: cashback,
 	}, nil
 }
+
+func ChooseBestOption(options []OptionResult, remainingLimitKop int64) (OptionResult, error) {
+	if len(options) == 0 {
+		return OptionResult{}, ErrNoOptions
+	}
+	if remainingLimitKop < 0 {
+		return OptionResult{}, ErrInvalidRemainingLimit
+	}
+
+	var best OptionResult
+	var maxBenefit int64
+	for i, option := range options {
+		option.CashbackKop = min(option.CashbackKop, remainingLimitKop)
+		benefit := option.DiscountKop + option.CashbackKop
+		if i == 0 || benefit > maxBenefit {
+			best = option
+			maxBenefit = benefit
+		}
+	}
+	return best, nil
+}

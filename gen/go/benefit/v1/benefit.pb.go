@@ -296,6 +296,8 @@ func (x *ReserveCashbackRequest) GetPurchaseAmountKopecks() int64 {
 type ReserveCashbackResponse struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	ReservedCashbackKopecks int64                  `protobuf:"varint,1,opt,name=reserved_cashback_kopecks,json=reservedCashbackKopecks,proto3" json:"reserved_cashback_kopecks,omitempty"`
+	DiscountKopecks         *int64                 `protobuf:"varint,2,opt,name=discount_kopecks,json=discountKopecks,proto3,oneof" json:"discount_kopecks,omitempty"`
+	PayableKopecks          *int64                 `protobuf:"varint,3,opt,name=payable_kopecks,json=payableKopecks,proto3,oneof" json:"payable_kopecks,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -333,6 +335,20 @@ func (*ReserveCashbackResponse) Descriptor() ([]byte, []int) {
 func (x *ReserveCashbackResponse) GetReservedCashbackKopecks() int64 {
 	if x != nil {
 		return x.ReservedCashbackKopecks
+	}
+	return 0
+}
+
+func (x *ReserveCashbackResponse) GetDiscountKopecks() int64 {
+	if x != nil && x.DiscountKopecks != nil {
+		return *x.DiscountKopecks
+	}
+	return 0
+}
+
+func (x *ReserveCashbackResponse) GetPayableKopecks() int64 {
+	if x != nil && x.PayableKopecks != nil {
+		return *x.PayableKopecks
 	}
 	return 0
 }
@@ -545,9 +561,13 @@ const file_benefit_v1_benefit_proto_rawDesc = "" +
 	"\ashop_id\x18\x03 \x01(\tR\x06shopId\x12\x1f\n" +
 	"\vcategory_id\x18\x04 \x01(\tR\n" +
 	"categoryId\x126\n" +
-	"\x17purchase_amount_kopecks\x18\x05 \x01(\x03R\x15purchaseAmountKopecks\"U\n" +
+	"\x17purchase_amount_kopecks\x18\x05 \x01(\x03R\x15purchaseAmountKopecks\"\xdc\x01\n" +
 	"\x17ReserveCashbackResponse\x12:\n" +
-	"\x19reserved_cashback_kopecks\x18\x01 \x01(\x03R\x17reservedCashbackKopecks\"L\n" +
+	"\x19reserved_cashback_kopecks\x18\x01 \x01(\x03R\x17reservedCashbackKopecks\x12.\n" +
+	"\x10discount_kopecks\x18\x02 \x01(\x03H\x00R\x0fdiscountKopecks\x88\x01\x01\x12,\n" +
+	"\x0fpayable_kopecks\x18\x03 \x01(\x03H\x01R\x0epayableKopecks\x88\x01\x01B\x13\n" +
+	"\x11_discount_kopecksB\x12\n" +
+	"\x10_payable_kopecks\"L\n" +
 	"\x16ConfirmCashbackRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"U\n" +
@@ -615,6 +635,7 @@ func file_benefit_v1_benefit_proto_init() {
 	if File_benefit_v1_benefit_proto != nil {
 		return
 	}
+	file_benefit_v1_benefit_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

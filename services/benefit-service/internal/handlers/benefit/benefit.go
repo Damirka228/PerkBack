@@ -13,7 +13,7 @@ type Calculator interface {
 }
 
 type CashbackReserver interface {
-	ReserveCashback(ctx context.Context, orderID string, input usecase.CalculateInput) (int64, error)
+	ReserveCashback(ctx context.Context, orderID string, input usecase.CalculateInput) (domain.CashbackReservation, error)
 }
 
 type CashbackSetter interface {
@@ -77,13 +77,18 @@ func (h *Handler) ReserveCashback(ctx context.Context, req *benefitv1.ReserveCas
 		CategoryID:        req.GetCategoryId(),
 		PurchaseAmountKop: req.GetPurchaseAmountKopecks(),
 	}
-	amount, err := h.reserver.ReserveCashback(ctx, req.GetOrderId(), input)
+	reservation, err := h.reserver.ReserveCashback(ctx, req.GetOrderId(), input)
 	if err != nil {
 		return nil, reservError(err)
 	}
-	return &benefitv1.ReserveCashbackResponse{
-		ReservedCashbackKopecks: amount,
-	}, nil
+	resp := &benefitv1.ReserveCashbackResponse{
+		ReservedCashbackKopecks: reservation.AmountKop,
+	}
+	if reservation.Result != nil {
+		resp.DiscountKopecks = &reservation.Result.DiscountKop
+		resp.PayableKopecks = &reservation.Result.PayableKop
+	}
+	return resp, nil
 }
 
 func (h *Handler) ConfirmCashback(ctx context.Context, req *benefitv1.ConfirmCashbackRequest) (*benefitv1.ConfirmCashbackResponse, error) {

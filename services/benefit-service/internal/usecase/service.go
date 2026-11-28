@@ -19,7 +19,7 @@ type OptionsProvider interface {
 }
 
 type CashbackReserver interface {
-	ReserveCashback(ctx context.Context, orderID, userID string, periodStart time.Time, requestedKopecks int64) (int64, error)
+	ReserveCashback(ctx context.Context, orderID, userID string, periodStart time.Time, options []domain.OptionResult) (domain.CashbackReservation, error)
 	GetReservByOrderID(ctx context.Context, orderID string) (domain.CashbackReservation, error)
 }
 
@@ -49,19 +49,21 @@ func NewService(optionsProvider OptionsProvider, cashbackReserver CashbackReserv
 }
 
 func (s *Service) Calculate(ctx context.Context, input CalculateInput) (domain.OptionResult, error) {
+	options, err := s.calculateOptions(ctx, input)
+	if err != nil {
+		return domain.OptionResult{}, err
+	}
+	return domain.ChooseBestOption(options, input.PurchaseAmountKop)
+}
+
+func (s *Service) calculateOptions(ctx context.Context, input CalculateInput) ([]domain.OptionResult, error) {
 	status := domain.PersonalizationNotApplied
-	if input.CategoryID == "" {
-		return domain.OptionResult{}, domain.ErrNotCategory
-	}
-	if input.PurchaseAmountKop < 0 {
-		return domain.OptionResult{}, domain.ErrInvalidAmount
-	}
-	if input.UserID == "" {
-		return domain.OptionResult{}, domain.ErrNotUserID
+	if err := validateCalculate(input); err != nil {
+		return nil, fmt.Errorf("validate: %w", err)
 	}
 	profile, err := s.userProvider.GetProfile(ctx, input.UserID)
 	if err := ctx.Err(); err != nil {
-		return domain.OptionResult{}, fmt.Errorf("context error: %w", err)
+		return nil, fmt.Errorf("context error: %w", err)
 	}
 	if err != nil {
 		switch {
@@ -73,54 +75,41 @@ func (s *Service) Calculate(ctx context.Context, input CalculateInput) (domain.O
 			status = domain.PersonalizationUnavailable
 
 		default:
-			return domain.OptionResult{}, fmt.Errorf("get profile: %w", err)
+			return nil, fmt.Errorf("get profile: %w", err)
 		}
 	}
 	variants, err := s.optionsProvider.GetOptions(ctx, input)
 	if err != nil {
-		return domain.OptionResult{}, fmt.Errorf("error get list variant:%w", err)
+		return nil, fmt.Errorf("error get list variant:%w", err)
 	}
 
 	if len(variants) == 0 {
-		return domain.OptionResult{}, fmt.Errorf("variants list is empty")
+		return nil, fmt.Errorf("variants list is empty")
 	}
-
-	var maxBenefit int64
-	var bestResult *domain.OptionResult
-	var isFirst bool = true
 
 	categorySelected := slices.Contains(profile.SelectedCategoryIDs, input.CategoryID)
 	if categorySelected {
 		status = domain.PersonalizationApplied
 	}
 
+	var results []domain.OptionResult
 	for _, variant := range variants {
 		rateBPS, err := domain.ApplyCategoryRate(variant.RateBPS, s.selectedCategoryRateBPS, categorySelected)
 		if err != nil {
-			return domain.OptionResult{}, fmt.Errorf("apply category rate: %w", err)
+			return nil, fmt.Errorf("apply category rate: %w", err)
 		}
 		res, err := domain.CalculateOptions(input.PurchaseAmountKop, variant.DiscountKop, rateBPS)
 		if err != nil {
-			return domain.OptionResult{}, fmt.Errorf("calculate options: %w", err)
+			return nil, fmt.Errorf("calculate options: %w", err)
 		}
-		currBenefit := res.DiscountKop + res.CashbackKop
-		if isFirst {
-			maxBenefit = currBenefit
-			bestResult = &res
-			isFirst = false
-			continue
-		}
-		if currBenefit > maxBenefit {
-			maxBenefit = currBenefit
-			bestResult = &res
-		}
+		res.PersonalizationStatus = status
+		results = append(results, res)
 	}
-	bestResult.PersonalizationStatus = status
-	return *bestResult, nil
+	return results, nil
 }
 
 func (s *Service) ConfirmCashback(ctx context.Context, orderID, userID string) (int64, error) {
-	if err := validate(orderID, userID); err != nil {
+	if err := validateReservations(orderID, userID); err != nil {
 		return 0, fmt.Errorf("error validate: %w", err)
 	}
 	amount, err := s.cashabackSetter.ConfirmCashback(ctx, orderID, userID)
@@ -131,7 +120,7 @@ func (s *Service) ConfirmCashback(ctx context.Context, orderID, userID string) (
 }
 
 func (s *Service) CancelCashback(ctx context.Context, orderID, userID string) error {
-	if err := validate(orderID, userID); err != nil {
+	if err := validateReservations(orderID, userID); err != nil {
 		return fmt.Errorf("error validate: %w", err)
 	}
 	if err := s.cashabackSetter.CancelCashback(ctx, orderID, userID); err != nil {

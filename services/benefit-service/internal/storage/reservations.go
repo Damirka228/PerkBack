@@ -27,22 +27,31 @@ type cashbackReservation struct {
 	periodStart   time.Time
 	amountKopecks int64
 	status        string
+	result        *domain.ReservationResult
 }
 
 func (s *Storage) GetReservByOrderID(ctx context.Context, orderID string) (domain.CashbackReservation, error) {
 	var result domain.CashbackReservation
 	const sqlQuery = `
-		SELECT user_id, period_start, amount_kopecks, status
+		SELECT user_id, period_start, amount_kopecks, status, discount_kopecks, payable_kopecks
 		FROM cashback_reservations
 		WHERE order_id = $1
 	`
 	row := s.pool.QueryRow(ctx, sqlQuery, orderID)
-	err := row.Scan(&result.UserID, &result.PeriodStart, &result.AmountKop, &result.Status)
+	var discount, payable *int64
+	err := row.Scan(&result.UserID, &result.PeriodStart, &result.AmountKop, &result.Status, &discount, &payable)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		return domain.CashbackReservation{}, domain.ErrReservationNotFound
 	case err != nil:
 		return domain.CashbackReservation{}, fmt.Errorf("cashback reserv bd: %w", err)
+	}
+	if discount != nil && payable != nil {
+		result.Result = &domain.ReservationResult{
+			DiscountKop:         *discount,
+			PayableKop:          *payable,
+			ReservedCashbackKop: result.AmountKop,
+		}
 	}
 	return result, nil
 }
@@ -110,11 +119,16 @@ func (s *Storage) CancelCashback(ctx context.Context, orderId, userId string) er
 	return nil
 }
 
-func (s *Storage) ReserveCashback(ctx context.Context, orderID, userID string, periodStart time.Time, requestedKopecks int64) (int64, error) {
-	if requestedKopecks < 0 {
-		return 0, ErrNegativeKopecks
+func (s *Storage) ReserveCashback(ctx context.Context, orderID, userID string, periodStart time.Time, options []domain.OptionResult) (domain.CashbackReservation, error) {
+	if len(options) == 0 {
+		return domain.CashbackReservation{}, domain.ErrNoOptions
 	}
-	var amount int64
+	for _, option := range options {
+		if option.CashbackKop < 0 {
+			return domain.CashbackReservation{}, ErrNegativeKopecks
+		}
+	}
+	var reservation domain.CashbackReservation
 	err := s.transaction(ctx, s.log, func(tx pgx.Tx) error {
 		limit, err := getOrCreateMonthlyLimitForUpdate(
 			ctx, tx, userID, periodStart,
@@ -137,21 +151,41 @@ func (s *Storage) ReserveCashback(ctx context.Context, orderID, userID string, p
 				return domain.ErrReservationCanceled
 			}
 
-			amount = existing.amountKopecks
+			reservation = domain.CashbackReservation{
+				UserID:      existing.userID,
+				PeriodStart: existing.periodStart,
+				AmountKop:   existing.amountKopecks,
+				Status:      existing.status,
+				Result:      existing.result,
+			}
 			return nil
 
 		case errors.Is(err, pgx.ErrNoRows):
 		default:
 			return fmt.Errorf("get reservation: %w", err)
 		}
-		amount = calculateReservationAmount(limit, requestedKopecks)
-		return saveReservation(
-			ctx, tx, orderID, userID, periodStart, amount,
-		)
+		remaining := limit.limitKopecks - limit.reservedKopecks - limit.creditedKopecks
+		best, err := domain.ChooseBestOption(options, remaining)
+		if err != nil {
+			return fmt.Errorf("choose reservation option: %w", err)
+		}
+		reservation = domain.CashbackReservation{
+			UserID:      userID,
+			PeriodStart: periodStart,
+			AmountKop:   best.CashbackKop,
+			Status:      "reserved",
+			Result: &domain.ReservationResult{
+				DiscountKop:         best.DiscountKop,
+				PayableKop:          best.PayableKop,
+				ReservedCashbackKop: best.CashbackKop,
+			},
+		}
+
+		return saveReservation(ctx, tx, orderID, userID, periodStart, *reservation.Result)
 	})
 
 	if err != nil {
-		return 0, err
+		return domain.CashbackReservation{}, err
 	}
-	return amount, nil
+	return reservation, nil
 }

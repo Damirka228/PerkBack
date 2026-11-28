@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/Damirka228/PerkBack/services/benefit-service/internal/domain"
@@ -15,49 +14,41 @@ var (
 	ErrUserIDEmpty  = errors.New("user id is empty")
 )
 
-func (s *Service) ReserveCashback(ctx context.Context, orderID string, input CalculateInput) (int64, error) {
-	if err := validate(orderID, input.UserID); err != nil {
-		return 0, fmt.Errorf("validate get reserv: %w", err)
+func (s *Service) ReserveCashback(ctx context.Context, orderID string, input CalculateInput) (domain.CashbackReservation, error) {
+	if err := validateReservations(orderID, input.UserID); err != nil {
+		return domain.CashbackReservation{}, fmt.Errorf("validate get reserv: %w", err)
 	}
 	reservCashback, err := s.cashbackReserver.GetReservByOrderID(ctx, orderID)
 	switch {
 	case err == nil:
 		if input.UserID != reservCashback.UserID {
-			return 0, domain.ErrNotUserID
+			return domain.CashbackReservation{}, domain.ErrNotUserID
 		}
 		if reservCashback.Status == "canceled" {
-			return 0, domain.ErrReservationCanceled
+			return domain.CashbackReservation{}, domain.ErrReservationCanceled
 		}
-		return reservCashback.AmountKop, nil
+		return reservCashback, nil
 	case errors.Is(err, domain.ErrReservationNotFound):
 	default:
-		return 0, fmt.Errorf("reserv cashback error: %w", err)
+		return domain.CashbackReservation{}, fmt.Errorf("reserv cashback error: %w", err)
 	}
 
-	resultCashback, err := s.Calculate(ctx, input)
+	options, err := s.calculateOptions(ctx, input)
 	if err != nil {
-		return 0, fmt.Errorf("calculate cashback: %w", err)
+		return domain.CashbackReservation{}, fmt.Errorf("calculate options: %w", err)
 	}
-	if resultCashback.PersonalizationStatus == domain.PersonalizationUnavailable {
-		return 0, domain.ErrUserServiceUnavailable
+	for _, option := range options {
+		if option.PersonalizationStatus == domain.PersonalizationUnavailable {
+			return domain.CashbackReservation{}, domain.ErrUserServiceUnavailable
+		}
 	}
 
 	now := s.timeNow().UTC()
 	periodStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 
-	amount, err := s.cashbackReserver.ReserveCashback(ctx, orderID, input.UserID, periodStart, resultCashback.CashbackKop)
+	reservation, err := s.cashbackReserver.ReserveCashback(ctx, orderID, input.UserID, periodStart, options)
 	if err != nil {
-		return 0, fmt.Errorf("reserve cashback: %w", err)
+		return domain.CashbackReservation{}, fmt.Errorf("reserve cashback: %w", err)
 	}
-	return amount, nil
-}
-
-func validate(orderID string, userID string) error {
-	if strings.TrimSpace(orderID) == "" {
-		return ErrOrderIDEmpty
-	}
-	if strings.TrimSpace(userID) == "" {
-		return ErrUserIDEmpty
-	}
-	return nil
+	return reservation, nil
 }
