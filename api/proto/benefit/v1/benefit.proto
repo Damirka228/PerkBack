@@ -9,6 +9,7 @@ service BenefitService {
   rpc ReserveCashback(ReserveCashbackRequest) returns (ReserveCashbackResponse);
   rpc ConfirmCashback(ConfirmCashbackRequest) returns (ConfirmCashbackResponse);
   rpc CancelCashback(CancelCashbackRequest) returns (CancelCashbackResponse);
+  rpc GetMonthlyLimit(GetMonthlyLimitRequest) returns (GetMonthlyLimitResponse);
 }
 
 enum PersonalizationStatus {
@@ -62,3 +63,15 @@ message CancelCashbackRequest {
 }
 
 message CancelCashbackResponse {}
+
+message GetMonthlyLimitRequest {
+  string user_id = 1;
+}
+
+message GetMonthlyLimitResponse {
+  string period_start = 1;
+  int64 limit_kopecks = 2;
+  int64 reserved_kopecks = 3;
+  int64 credited_kopecks = 4;
+  int64 available_kopecks = 5;
+}

@@ -23,6 +23,7 @@ const (
 	BenefitService_ReserveCashback_FullMethodName  = "/benefit.v1.BenefitService/ReserveCashback"
 	BenefitService_ConfirmCashback_FullMethodName  = "/benefit.v1.BenefitService/ConfirmCashback"
 	BenefitService_CancelCashback_FullMethodName   = "/benefit.v1.BenefitService/CancelCashback"
+	BenefitService_GetMonthlyLimit_FullMethodName  = "/benefit.v1.BenefitService/GetMonthlyLimit"
 )
 
 // BenefitServiceClient is the client API for BenefitService service.
@@ -33,6 +34,7 @@ type BenefitServiceClient interface {
 	ReserveCashback(ctx context.Context, in *ReserveCashbackRequest, opts ...grpc.CallOption) (*ReserveCashbackResponse, error)
 	ConfirmCashback(ctx context.Context, in *ConfirmCashbackRequest, opts ...grpc.CallOption) (*ConfirmCashbackResponse, error)
 	CancelCashback(ctx context.Context, in *CancelCashbackRequest, opts ...grpc.CallOption) (*CancelCashbackResponse, error)
+	GetMonthlyLimit(ctx context.Context, in *GetMonthlyLimitRequest, opts ...grpc.CallOption) (*GetMonthlyLimitResponse, error)
 }
 
 type benefitServiceClient struct {
@@ -83,6 +85,16 @@ func (c *benefitServiceClient) CancelCashback(ctx context.Context, in *CancelCas
 	return out, nil
 }
 
+func (c *benefitServiceClient) GetMonthlyLimit(ctx context.Context, in *GetMonthlyLimitRequest, opts ...grpc.CallOption) (*GetMonthlyLimitResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetMonthlyLimitResponse)
+	err := c.cc.Invoke(ctx, BenefitService_GetMonthlyLimit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // BenefitServiceServer is the server API for BenefitService service.
 // All implementations must embed UnimplementedBenefitServiceServer
 // for forward compatibility.
@@ -91,6 +103,7 @@ type BenefitServiceServer interface {
 	ReserveCashback(context.Context, *ReserveCashbackRequest) (*ReserveCashbackResponse, error)
 	ConfirmCashback(context.Context, *ConfirmCashbackRequest) (*ConfirmCashbackResponse, error)
 	CancelCashback(context.Context, *CancelCashbackRequest) (*CancelCashbackResponse, error)
+	GetMonthlyLimit(context.Context, *GetMonthlyLimitRequest) (*GetMonthlyLimitResponse, error)
 	mustEmbedUnimplementedBenefitServiceServer()
 }
 
@@ -112,6 +125,9 @@ func (UnimplementedBenefitServiceServer) ConfirmCashback(context.Context, *Confi
 }
 func (UnimplementedBenefitServiceServer) CancelCashback(context.Context, *CancelCashbackRequest) (*CancelCashbackResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelCashback not implemented")
+}
+func (UnimplementedBenefitServiceServer) GetMonthlyLimit(context.Context, *GetMonthlyLimitRequest) (*GetMonthlyLimitResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMonthlyLimit not implemented")
 }
 func (UnimplementedBenefitServiceServer) mustEmbedUnimplementedBenefitServiceServer() {}
 func (UnimplementedBenefitServiceServer) testEmbeddedByValue()                        {}
@@ -206,6 +222,24 @@ func _BenefitService_CancelCashback_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BenefitService_GetMonthlyLimit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMonthlyLimitRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BenefitServiceServer).GetMonthlyLimit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BenefitService_GetMonthlyLimit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BenefitServiceServer).GetMonthlyLimit(ctx, req.(*GetMonthlyLimitRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // BenefitService_ServiceDesc is the grpc.ServiceDesc for BenefitService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -228,6 +262,10 @@ var BenefitService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CancelCashback",
 			Handler:    _BenefitService_CancelCashback_Handler,
+		},
+		{
+			MethodName: "GetMonthlyLimit",
+			Handler:    _BenefitService_GetMonthlyLimit_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -30,7 +30,7 @@ func TestCalculateBenefitMapsPersonalizationStatus(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			handler := benefit.NewHandler(calculatorFunc(func(context.Context, usecase.CalculateInput) (domain.OptionResult, error) {
 				return domain.OptionResult{PersonalizationStatus: tt.status}, nil
-			}), nil, nil)
+			}), nil, nil, nil)
 
 			got, err := handler.CalculateBenefit(t.Context(), &benefitv1.CalculateBenefitRequest{})
 			if err != nil || got == nil || got.GetPersonalizationStatus() != tt.want {

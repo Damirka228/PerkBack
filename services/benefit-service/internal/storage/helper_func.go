@@ -100,11 +100,11 @@ func updateStatusCancel(ctx context.Context, orderID string, tx pgx.Tx) error {
 
 func getOrCreateMonthlyLimitForUpdate(ctx context.Context, tx pgx.Tx, userID string, periodStart time.Time) (monthlyLimit, error) {
 	const insertQuery = `
-		INSERT INTO cashback_monthly_limits (user_id, period_start)
-		VALUES ($1, $2)
+		INSERT INTO cashback_monthly_limits (user_id, period_start, limit_kopecks)
+		VALUES ($1, $2, $3)
 		ON CONFLICT (user_id, period_start) DO NOTHING;
 	`
-	if _, err := tx.Exec(ctx, insertQuery, userID, periodStart); err != nil {
+	if _, err := tx.Exec(ctx, insertQuery, userID, periodStart, domain.DefaultMonthlyLimitKop); err != nil {
 		return monthlyLimit{}, fmt.Errorf("insert user id and period start: %w", err)
 	}
 

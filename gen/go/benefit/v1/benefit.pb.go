@@ -537,6 +537,126 @@ func (*CancelCashbackResponse) Descriptor() ([]byte, []int) {
 	return file_benefit_v1_benefit_proto_rawDescGZIP(), []int{7}
 }
 
+type GetMonthlyLimitRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMonthlyLimitRequest) Reset() {
+	*x = GetMonthlyLimitRequest{}
+	mi := &file_benefit_v1_benefit_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMonthlyLimitRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMonthlyLimitRequest) ProtoMessage() {}
+
+func (x *GetMonthlyLimitRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_benefit_v1_benefit_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMonthlyLimitRequest.ProtoReflect.Descriptor instead.
+func (*GetMonthlyLimitRequest) Descriptor() ([]byte, []int) {
+	return file_benefit_v1_benefit_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetMonthlyLimitRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetMonthlyLimitResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	PeriodStart      string                 `protobuf:"bytes,1,opt,name=period_start,json=periodStart,proto3" json:"period_start,omitempty"`
+	LimitKopecks     int64                  `protobuf:"varint,2,opt,name=limit_kopecks,json=limitKopecks,proto3" json:"limit_kopecks,omitempty"`
+	ReservedKopecks  int64                  `protobuf:"varint,3,opt,name=reserved_kopecks,json=reservedKopecks,proto3" json:"reserved_kopecks,omitempty"`
+	CreditedKopecks  int64                  `protobuf:"varint,4,opt,name=credited_kopecks,json=creditedKopecks,proto3" json:"credited_kopecks,omitempty"`
+	AvailableKopecks int64                  `protobuf:"varint,5,opt,name=available_kopecks,json=availableKopecks,proto3" json:"available_kopecks,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetMonthlyLimitResponse) Reset() {
+	*x = GetMonthlyLimitResponse{}
+	mi := &file_benefit_v1_benefit_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMonthlyLimitResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMonthlyLimitResponse) ProtoMessage() {}
+
+func (x *GetMonthlyLimitResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_benefit_v1_benefit_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMonthlyLimitResponse.ProtoReflect.Descriptor instead.
+func (*GetMonthlyLimitResponse) Descriptor() ([]byte, []int) {
+	return file_benefit_v1_benefit_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetMonthlyLimitResponse) GetPeriodStart() string {
+	if x != nil {
+		return x.PeriodStart
+	}
+	return ""
+}
+
+func (x *GetMonthlyLimitResponse) GetLimitKopecks() int64 {
+	if x != nil {
+		return x.LimitKopecks
+	}
+	return 0
+}
+
+func (x *GetMonthlyLimitResponse) GetReservedKopecks() int64 {
+	if x != nil {
+		return x.ReservedKopecks
+	}
+	return 0
+}
+
+func (x *GetMonthlyLimitResponse) GetCreditedKopecks() int64 {
+	if x != nil {
+		return x.CreditedKopecks
+	}
+	return 0
+}
+
+func (x *GetMonthlyLimitResponse) GetAvailableKopecks() int64 {
+	if x != nil {
+		return x.AvailableKopecks
+	}
+	return 0
+}
+
 var File_benefit_v1_benefit_proto protoreflect.FileDescriptor
 
 const file_benefit_v1_benefit_proto_rawDesc = "" +
@@ -576,17 +696,26 @@ const file_benefit_v1_benefit_proto_rawDesc = "" +
 	"\x15CancelCashbackRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x18\n" +
-	"\x16CancelCashbackResponse*\xb3\x01\n" +
+	"\x16CancelCashbackResponse\"1\n" +
+	"\x16GetMonthlyLimitRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xe4\x01\n" +
+	"\x17GetMonthlyLimitResponse\x12!\n" +
+	"\fperiod_start\x18\x01 \x01(\tR\vperiodStart\x12#\n" +
+	"\rlimit_kopecks\x18\x02 \x01(\x03R\flimitKopecks\x12)\n" +
+	"\x10reserved_kopecks\x18\x03 \x01(\x03R\x0freservedKopecks\x12)\n" +
+	"\x10credited_kopecks\x18\x04 \x01(\x03R\x0fcreditedKopecks\x12+\n" +
+	"\x11available_kopecks\x18\x05 \x01(\x03R\x10availableKopecks*\xb3\x01\n" +
 	"\x15PersonalizationStatus\x12&\n" +
 	"\"PERSONALIZATION_STATUS_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1ePERSONALIZATION_STATUS_APPLIED\x10\x01\x12&\n" +
 	"\"PERSONALIZATION_STATUS_NOT_APPLIED\x10\x02\x12&\n" +
-	"\"PERSONALIZATION_STATUS_UNAVAILABLE\x10\x032\x80\x03\n" +
+	"\"PERSONALIZATION_STATUS_UNAVAILABLE\x10\x032\xdc\x03\n" +
 	"\x0eBenefitService\x12]\n" +
 	"\x10CalculateBenefit\x12#.benefit.v1.CalculateBenefitRequest\x1a$.benefit.v1.CalculateBenefitResponse\x12Z\n" +
 	"\x0fReserveCashback\x12\".benefit.v1.ReserveCashbackRequest\x1a#.benefit.v1.ReserveCashbackResponse\x12Z\n" +
 	"\x0fConfirmCashback\x12\".benefit.v1.ConfirmCashbackRequest\x1a#.benefit.v1.ConfirmCashbackResponse\x12W\n" +
-	"\x0eCancelCashback\x12!.benefit.v1.CancelCashbackRequest\x1a\".benefit.v1.CancelCashbackResponseB<Z:github.com/Damirka228/PerkBack/gen/go/benefit/v1;benefitv1b\x06proto3"
+	"\x0eCancelCashback\x12!.benefit.v1.CancelCashbackRequest\x1a\".benefit.v1.CancelCashbackResponse\x12Z\n" +
+	"\x0fGetMonthlyLimit\x12\".benefit.v1.GetMonthlyLimitRequest\x1a#.benefit.v1.GetMonthlyLimitResponseB<Z:github.com/Damirka228/PerkBack/gen/go/benefit/v1;benefitv1b\x06proto3"
 
 var (
 	file_benefit_v1_benefit_proto_rawDescOnce sync.Once
@@ -601,7 +730,7 @@ func file_benefit_v1_benefit_proto_rawDescGZIP() []byte {
 }
 
 var file_benefit_v1_benefit_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_benefit_v1_benefit_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_benefit_v1_benefit_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_benefit_v1_benefit_proto_goTypes = []any{
 	(PersonalizationStatus)(0),       // 0: benefit.v1.PersonalizationStatus
 	(*CalculateBenefitRequest)(nil),  // 1: benefit.v1.CalculateBenefitRequest
@@ -612,22 +741,26 @@ var file_benefit_v1_benefit_proto_goTypes = []any{
 	(*ConfirmCashbackResponse)(nil),  // 6: benefit.v1.ConfirmCashbackResponse
 	(*CancelCashbackRequest)(nil),    // 7: benefit.v1.CancelCashbackRequest
 	(*CancelCashbackResponse)(nil),   // 8: benefit.v1.CancelCashbackResponse
+	(*GetMonthlyLimitRequest)(nil),   // 9: benefit.v1.GetMonthlyLimitRequest
+	(*GetMonthlyLimitResponse)(nil),  // 10: benefit.v1.GetMonthlyLimitResponse
 }
 var file_benefit_v1_benefit_proto_depIdxs = []int32{
-	0, // 0: benefit.v1.CalculateBenefitResponse.personalization_status:type_name -> benefit.v1.PersonalizationStatus
-	1, // 1: benefit.v1.BenefitService.CalculateBenefit:input_type -> benefit.v1.CalculateBenefitRequest
-	3, // 2: benefit.v1.BenefitService.ReserveCashback:input_type -> benefit.v1.ReserveCashbackRequest
-	5, // 3: benefit.v1.BenefitService.ConfirmCashback:input_type -> benefit.v1.ConfirmCashbackRequest
-	7, // 4: benefit.v1.BenefitService.CancelCashback:input_type -> benefit.v1.CancelCashbackRequest
-	2, // 5: benefit.v1.BenefitService.CalculateBenefit:output_type -> benefit.v1.CalculateBenefitResponse
-	4, // 6: benefit.v1.BenefitService.ReserveCashback:output_type -> benefit.v1.ReserveCashbackResponse
-	6, // 7: benefit.v1.BenefitService.ConfirmCashback:output_type -> benefit.v1.ConfirmCashbackResponse
-	8, // 8: benefit.v1.BenefitService.CancelCashback:output_type -> benefit.v1.CancelCashbackResponse
-	5, // [5:9] is the sub-list for method output_type
-	1, // [1:5] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	0,  // 0: benefit.v1.CalculateBenefitResponse.personalization_status:type_name -> benefit.v1.PersonalizationStatus
+	1,  // 1: benefit.v1.BenefitService.CalculateBenefit:input_type -> benefit.v1.CalculateBenefitRequest
+	3,  // 2: benefit.v1.BenefitService.ReserveCashback:input_type -> benefit.v1.ReserveCashbackRequest
+	5,  // 3: benefit.v1.BenefitService.ConfirmCashback:input_type -> benefit.v1.ConfirmCashbackRequest
+	7,  // 4: benefit.v1.BenefitService.CancelCashback:input_type -> benefit.v1.CancelCashbackRequest
+	9,  // 5: benefit.v1.BenefitService.GetMonthlyLimit:input_type -> benefit.v1.GetMonthlyLimitRequest
+	2,  // 6: benefit.v1.BenefitService.CalculateBenefit:output_type -> benefit.v1.CalculateBenefitResponse
+	4,  // 7: benefit.v1.BenefitService.ReserveCashback:output_type -> benefit.v1.ReserveCashbackResponse
+	6,  // 8: benefit.v1.BenefitService.ConfirmCashback:output_type -> benefit.v1.ConfirmCashbackResponse
+	8,  // 9: benefit.v1.BenefitService.CancelCashback:output_type -> benefit.v1.CancelCashbackResponse
+	10, // 10: benefit.v1.BenefitService.GetMonthlyLimit:output_type -> benefit.v1.GetMonthlyLimitResponse
+	6,  // [6:11] is the sub-list for method output_type
+	1,  // [1:6] is the sub-list for method input_type
+	1,  // [1:1] is the sub-list for extension type_name
+	1,  // [1:1] is the sub-list for extension extendee
+	0,  // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_benefit_v1_benefit_proto_init() }
@@ -642,7 +775,7 @@ func file_benefit_v1_benefit_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_benefit_v1_benefit_proto_rawDesc), len(file_benefit_v1_benefit_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   8,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
