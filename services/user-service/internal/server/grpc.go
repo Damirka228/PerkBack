@@ -5,6 +5,7 @@ import (
 	"net"
 
 	userv1 "github.com/Damirka228/PerkBack/gen/go/user/v1"
+	"github.com/Damirka228/PerkBack/internal/grpcmiddleware"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 )
@@ -15,7 +16,7 @@ type GRPCServer struct {
 }
 
 func NewGRPCServer(addr string, handler userv1.UserServiceServer, log *logrus.Logger) *GRPCServer {
-	server := grpc.NewServer()
+	server := grpc.NewServer(grpcmiddleware.UnaryServerOption(log))
 	userv1.RegisterUserServiceServer(server, handler)
 
 	return &GRPCServer{

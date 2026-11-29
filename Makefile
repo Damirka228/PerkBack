@@ -4,7 +4,7 @@ GO ?= go
 PROTOC ?= protoc
 CONFIG ?= services/benefit-service/configs/local.yaml
 
-.PHONY: help run build fmt fmt-check vet test check proto
+.PHONY: help run build fmt fmt-check vet test test-postgres test-kafka check proto
 
 help:
 	@printf '%s\n' \
@@ -14,6 +14,8 @@ help:
 		'make fmt-check  - Check Go formatting without changing files' \
 		'make vet        - Run go vet' \
 		'make test       - Run Go tests' \
+		'make test-postgres - Run PostgreSQL integration tests (requires TEST_DATABASE_URL)' \
+		'make test-kafka    - Run Kafka integration tests (requires TEST_KAFKA_BROKERS)' \
 		'make check      - Run formatting, vet, tests and build checks' \
 		'make proto      - Generate Go code from benefit.proto and rules.proto'
 
@@ -38,6 +40,18 @@ vet:
 
 test:
 	$(GO) test ./...
+
+test-postgres:
+	@: "$${TEST_DATABASE_URL:?Set TEST_DATABASE_URL to run PostgreSQL integration tests}"
+	$(GO) test -race -count=1 -v \
+		./services/benefit-service/internal/storage/tests \
+		./services/rules-service/internal/storage/tests \
+		./services/rules-service/internal/worker/tests \
+		./services/user-service/internal/storage/tests
+
+test-kafka:
+	@: "$${TEST_KAFKA_BROKERS:?Set TEST_KAFKA_BROKERS to run Kafka integration tests}"
+	$(GO) test -race -count=1 -v ./services/benefit-service/internal/consumer/kafka/tests
 
 check: fmt-check vet test build
 

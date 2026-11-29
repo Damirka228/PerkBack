@@ -5,7 +5,7 @@ import (
 	"net"
 
 	benefitv1 "github.com/Damirka228/PerkBack/gen/go/benefit/v1"
-	"github.com/Damirka228/PerkBack/services/benefit-service/internal/handlers/middleware"
+	"github.com/Damirka228/PerkBack/internal/grpcmiddleware"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 )
@@ -16,12 +16,7 @@ type GRPCServer struct {
 }
 
 func NewGRPCServer(addr string, handler benefitv1.BenefitServiceServer, log *logrus.Logger) *GRPCServer {
-	server := grpc.NewServer(
-		grpc.ChainUnaryInterceptor(
-			middleware.Logging(log),
-			middleware.Recovery(log),
-		),
-	)
+	server := grpc.NewServer(grpcmiddleware.UnaryServerOption(log))
 	benefitv1.RegisterBenefitServiceServer(server, handler)
 	return &GRPCServer{
 		addr:   addr,

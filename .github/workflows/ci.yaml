@@ -6,7 +6,8 @@ on:
       - main
   pull_request:
     branches:
-      - main   
+      - main
+
 permissions:
   contents: read
 
@@ -28,7 +29,42 @@ jobs:
           fi
       - name: Vet
         run: go vet ./...
-      - name: Test
+      - name: Test without external services
+        env:
+          TEST_DATABASE_URL: ''
+          TEST_KAFKA_BROKERS: ''
         run: go test ./...
       - name: Build
         run: go build ./...
+
+  integration-tests:
+    name: PostgreSQL and Kafka integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_USER: perkback_ci
+      POSTGRES_PASSWORD: perkback_ci
+      POSTGRES_DB: perkback_ci
+      TEST_DATABASE_URL: postgres://perkback_ci:perkback_ci@127.0.0.1:5433/perkback_ci?sslmode=disable
+      TEST_KAFKA_BROKERS: localhost:9092
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Start PostgreSQL and Kafka
+        run: docker compose -p perkback-ci up -d --wait --wait-timeout 120 db kafka
+      - name: Check PostgreSQL connection
+        run: |
+          docker compose -p perkback-ci exec -T -e PGPASSWORD="$POSTGRES_PASSWORD" db \
+            psql -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+            -v ON_ERROR_STOP=1 -c 'SELECT current_database(), version();'
+      - name: Run PostgreSQL integration tests
+        run: make test-postgres
+      - name: Run Kafka integration tests
+        run: make test-kafka
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose -p perkback-ci logs --no-color --tail=100 db kafka
