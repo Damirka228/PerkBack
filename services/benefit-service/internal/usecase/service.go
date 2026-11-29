@@ -33,17 +33,30 @@ type MonthlyLimitReader interface {
 	GetMonthlyLimit(ctx context.Context, userID string, periodStart time.Time) (domain.MonthlyLimit, error)
 }
 
+type CashbackHistoryReader interface {
+	ListCashbackReservations(ctx context.Context, userID string, limit int, cursor *domain.CashbackHistoryCursor) ([]domain.CashbackHistoryEntry, error)
+}
+
 type Service struct {
 	optionsProvider         OptionsProvider
 	cashbackReserver        CashbackReserver
 	cashabackSetter         CashbackSetter
 	userProvider            UserProvider
 	monthlyLimitReader      MonthlyLimitReader
+	cashbackHistoryReader   CashbackHistoryReader
 	selectedCategoryRateBPS int64
 	timeNow                 func() time.Time
 }
 
-func NewService(optionsProvider OptionsProvider, cashbackReserver CashbackReserver, cashbackSetter CashbackSetter, userProvider UserProvider, monthlyLimitReader MonthlyLimitReader, selectedCategoryRateBPS int64) *Service {
+func NewService(
+	optionsProvider OptionsProvider,
+	cashbackReserver CashbackReserver,
+	cashbackSetter CashbackSetter,
+	userProvider UserProvider,
+	monthlyLimitReader MonthlyLimitReader,
+	cashbackHistoryReader CashbackHistoryReader,
+	selectedCategoryRateBPS int64,
+) *Service {
 	return &Service{
 		optionsProvider:         optionsProvider,
 		cashbackReserver:        cashbackReserver,
@@ -51,6 +64,7 @@ func NewService(optionsProvider OptionsProvider, cashbackReserver CashbackReserv
 		userProvider:            userProvider,
 		selectedCategoryRateBPS: selectedCategoryRateBPS,
 		monthlyLimitReader:      monthlyLimitReader,
+		cashbackHistoryReader:   cashbackHistoryReader,
 		timeNow:                 time.Now,
 	}
 }

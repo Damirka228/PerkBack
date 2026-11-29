@@ -53,3 +53,17 @@ type MonthlyLimit struct {
 	ReservedKop int64
 	CreditedKop int64
 }
+
+type CashbackHistoryEntry struct {
+	OrderID     string
+	PeriodStart time.Time
+	CreatedAt   *time.Time
+	AmountKop   int64
+	Status      string
+	Result      *ReservationResult
+}
+
+type CashbackHistoryCursor struct {
+	CreatedAt *time.Time
+	OrderID   string
+}

@@ -51,7 +51,7 @@ func TestGetMonthlyLimitUsesCurrentUTCMonth(t *testing.T) {
 				result.PeriodStart = periodStart
 				return result, tt.readErr
 			})
-			service := usecase.NewService(nil, nil, nil, nil, reader, 500)
+			service := usecase.NewService(nil, nil, nil, nil, reader, nil, 500)
 
 			before := time.Now().UTC()
 			got, err := service.GetMonthlyLimit(ctx, "user-1")
@@ -76,7 +76,7 @@ func TestGetMonthlyLimitRejectsBlankUserID(t *testing.T) {
 		t.Fatal("reader must not be called with a blank user ID")
 		return domain.MonthlyLimit{}, nil
 	})
-	service := usecase.NewService(nil, nil, nil, nil, reader, 500)
+	service := usecase.NewService(nil, nil, nil, nil, reader, nil, 500)
 	got, err := service.GetMonthlyLimit(t.Context(), " \t")
 	if got != (domain.MonthlyLimit{}) || !errors.Is(err, usecase.ErrUserIDEmpty) {
 		t.Fatalf("GetMonthlyLimit() = (%+v, %v), want empty result and ErrUserIDEmpty", got, err)

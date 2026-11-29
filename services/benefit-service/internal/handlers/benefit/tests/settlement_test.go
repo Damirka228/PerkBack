@@ -43,7 +43,7 @@ func TestConfirmCashbackMapsRequestAndAmount(t *testing.T) {
 		t.Run(fmt.Sprintf("amount_%d", amount), func(t *testing.T) {
 			ctx := t.Context()
 			setter := &fakeCashbackSetter{amount: amount}
-			handler := benefit.NewHandler(nil, nil, setter, nil)
+			handler := benefit.NewHandler(nil, nil, setter, nil, nil)
 			response, err := handler.ConfirmCashback(ctx, &benefitv1.ConfirmCashbackRequest{
 				OrderId: "order-1", UserId: "user-1",
 			})
@@ -61,7 +61,7 @@ func TestConfirmCashbackMapsRequestAndAmount(t *testing.T) {
 func TestCancelCashbackMapsRequestAndReturnsEmptyResponse(t *testing.T) {
 	ctx := t.Context()
 	setter := &fakeCashbackSetter{}
-	handler := benefit.NewHandler(nil, nil, setter, nil)
+	handler := benefit.NewHandler(nil, nil, setter, nil, nil)
 	response, err := handler.CancelCashback(ctx, &benefitv1.CancelCashbackRequest{
 		OrderId: "order-1", UserId: "user-1",
 	})
@@ -111,7 +111,7 @@ func TestSettlementErrors(t *testing.T) {
 						setter := &fakeCashbackSetter{
 							amount: 5_000, confirmErr: usecaseErr, cancelErr: usecaseErr,
 						}
-						handler := benefit.NewHandler(nil, nil, setter, nil)
+						handler := benefit.NewHandler(nil, nil, setter, nil, nil)
 						var err error
 						if operation.name == "confirm" {
 							response, callErr := handler.ConfirmCashback(ctx, &benefitv1.ConfirmCashbackRequest{
@@ -153,7 +153,7 @@ func TestSettlementNilRequestsUseGetters(t *testing.T) {
 	setter := &fakeCashbackSetter{
 		confirmErr: usecase.ErrOrderIDEmpty, cancelErr: usecase.ErrOrderIDEmpty,
 	}
-	handler := benefit.NewHandler(nil, nil, setter, nil)
+	handler := benefit.NewHandler(nil, nil, setter, nil, nil)
 
 	confirmed, err := handler.ConfirmCashback(ctx, nil)
 	if confirmed != nil || status.Code(err) != codes.InvalidArgument {

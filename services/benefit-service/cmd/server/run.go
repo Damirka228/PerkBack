@@ -118,8 +118,8 @@ func run(ctx context.Context, configPath string) error {
 		}
 	}()
 
-	service := usecase.NewService(provider, repo, repo, clientUser, repo, cfg.SelectedCategoryRateBPS)
-	gRPCBenefitHandler := benefit.NewHandler(service, service, service, service)
+	service := usecase.NewService(provider, repo, repo, clientUser, repo, repo, cfg.SelectedCategoryRateBPS)
+	gRPCBenefitHandler := benefit.NewHandler(service, service, service, service, service)
 	gRPCServer := server.NewGRPCServer(
 		cfg.GRPC.Addr,
 		gRPCBenefitHandler,

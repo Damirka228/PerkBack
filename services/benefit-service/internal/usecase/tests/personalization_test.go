@@ -47,7 +47,7 @@ func TestCalculatePersonalization(t *testing.T) {
 				{RateBPS: 600},
 				{DiscountKop: 2_000, RateBPS: 300},
 			}}
-			service := usecase.NewService(options, nil, nil, profiles, nil, 500)
+			service := usecase.NewService(options, nil, nil, profiles, nil, nil, 500)
 
 			got, err := service.Calculate(t.Context(), reservationInput())
 			if err != nil || got != tt.want {
@@ -88,7 +88,7 @@ func TestCalculateRequestContextTakesPrecedenceOverFallback(t *testing.T) {
 func assertCalculateStopsBeforeOptions(t *testing.T, ctx context.Context, profiles usecase.UserProvider, wantErr error) {
 	t.Helper()
 	options := &optionsProviderTest{variants: []usecase.BestVariant{{RateBPS: 100}}}
-	service := usecase.NewService(options, nil, nil, profiles, nil, 500)
+	service := usecase.NewService(options, nil, nil, profiles, nil, nil, 500)
 	got, err := service.Calculate(ctx, reservationInput())
 	if got != (domain.OptionResult{}) || !errors.Is(err, wantErr) {
 		t.Fatalf("Calculate() = (%+v, %v), want empty result and %v", got, err, wantErr)
@@ -103,7 +103,7 @@ func TestReserveCashbackDoesNotPersistFallback(t *testing.T) {
 	profiles := &userProviderTest{err: domain.ErrUserServiceUnavailable}
 	options := &optionsProviderTest{variants: []usecase.BestVariant{{RateBPS: 100}}}
 	repo := &fakeCashbackReserver{}
-	service := usecase.NewService(options, repo, nil, profiles, nil, 500)
+	service := usecase.NewService(options, repo, nil, profiles, nil, nil, 500)
 
 	got, err := service.ReserveCashback(ctx, "order-1", reservationInput())
 	if got != (domain.CashbackReservation{}) || !errors.Is(err, domain.ErrUserServiceUnavailable) {
