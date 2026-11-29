@@ -36,6 +36,14 @@ func (s *Service) ListCashbackReservations(ctx context.Context, userID string, p
 	if err != nil {
 		return CashbackHistoryPage{}, fmt.Errorf("list cashback history: %w", err)
 	}
+	page, err := buildCashbackHistoryPage(userID, entries, pageSize)
+	if err != nil {
+		return CashbackHistoryPage{}, fmt.Errorf("build cashback history page: %w", err)
+	}
+	return page, nil
+}
+
+func buildCashbackHistoryPage(userID string, entries []domain.CashbackHistoryEntry, pageSize int) (CashbackHistoryPage, error) {
 	page := CashbackHistoryPage{Entries: entries}
 	if len(entries) > pageSize {
 		page.Entries = entries[:pageSize]

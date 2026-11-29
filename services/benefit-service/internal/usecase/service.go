@@ -21,7 +21,7 @@ type OptionsProvider interface {
 
 type CashbackReserver interface {
 	ReserveCashback(ctx context.Context, orderID, userID string, periodStart time.Time, options []domain.OptionResult) (domain.CashbackReservation, error)
-	GetReservByOrderID(ctx context.Context, orderID string) (domain.CashbackReservation, error)
+	GetReservationByOrderID(ctx context.Context, orderID string) (domain.CashbackReservation, error)
 }
 
 type CashbackSetter interface {
@@ -40,7 +40,7 @@ type CashbackHistoryReader interface {
 type Service struct {
 	optionsProvider         OptionsProvider
 	cashbackReserver        CashbackReserver
-	cashabackSetter         CashbackSetter
+	cashbackSetter          CashbackSetter
 	userProvider            UserProvider
 	monthlyLimitReader      MonthlyLimitReader
 	cashbackHistoryReader   CashbackHistoryReader
@@ -60,7 +60,7 @@ func NewService(
 	return &Service{
 		optionsProvider:         optionsProvider,
 		cashbackReserver:        cashbackReserver,
-		cashabackSetter:         cashbackSetter,
+		cashbackSetter:          cashbackSetter,
 		userProvider:            userProvider,
 		selectedCategoryRateBPS: selectedCategoryRateBPS,
 		monthlyLimitReader:      monthlyLimitReader,
@@ -133,7 +133,7 @@ func (s *Service) ConfirmCashback(ctx context.Context, orderID, userID string) (
 	if err := validateReservations(orderID, userID); err != nil {
 		return 0, fmt.Errorf("error validate: %w", err)
 	}
-	amount, err := s.cashabackSetter.ConfirmCashback(ctx, orderID, userID)
+	amount, err := s.cashbackSetter.ConfirmCashback(ctx, orderID, userID)
 	if err != nil {
 		return 0, fmt.Errorf("err confirm cashback: %w", err)
 	}
@@ -144,7 +144,7 @@ func (s *Service) CancelCashback(ctx context.Context, orderID, userID string) er
 	if err := validateReservations(orderID, userID); err != nil {
 		return fmt.Errorf("error validate: %w", err)
 	}
-	if err := s.cashabackSetter.CancelCashback(ctx, orderID, userID); err != nil {
+	if err := s.cashbackSetter.CancelCashback(ctx, orderID, userID); err != nil {
 		return fmt.Errorf("cancel order: %w", err)
 	}
 	return nil

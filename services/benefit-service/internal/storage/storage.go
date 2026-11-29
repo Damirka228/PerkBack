@@ -50,7 +50,7 @@ func (s *Storage) Close() {
 	}
 }
 
-func (s *Storage) GetReservByOrderID(ctx context.Context, orderID string) (domain.CashbackReservation, error) {
+func (s *Storage) GetReservationByOrderID(ctx context.Context, orderID string) (domain.CashbackReservation, error) {
 	var result domain.CashbackReservation
 	const sqlQuery = `
 		SELECT user_id, period_start, amount_kopecks, status, discount_kopecks, payable_kopecks
@@ -66,13 +66,7 @@ func (s *Storage) GetReservByOrderID(ctx context.Context, orderID string) (domai
 	case err != nil:
 		return domain.CashbackReservation{}, fmt.Errorf("cashback reserv bd: %w", err)
 	}
-	if discount != nil && payable != nil {
-		result.Result = &domain.ReservationResult{
-			DiscountKop:         *discount,
-			PayableKop:          *payable,
-			ReservedCashbackKop: result.AmountKop,
-		}
-	}
+	result.Result = reservationResultFromColumns(result.AmountKop, discount, payable)
 	return result, nil
 }
 

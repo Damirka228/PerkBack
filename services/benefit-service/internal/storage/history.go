@@ -53,13 +53,7 @@ func (s *Storage) ListCashbackReservations(ctx context.Context, userID string, l
 		); err != nil {
 			return nil, fmt.Errorf("scan cashback history entry: %w", err)
 		}
-		if discount != nil && payable != nil {
-			entry.Result = &domain.ReservationResult{
-				DiscountKop:         *discount,
-				PayableKop:          *payable,
-				ReservedCashbackKop: entry.AmountKop,
-			}
-		}
+		entry.Result = reservationResultFromColumns(entry.AmountKop, discount, payable)
 		entries = append(entries, entry)
 	}
 	if err := rows.Err(); err != nil {
