@@ -30,7 +30,7 @@ func TestGetMonthlyLimitMapsResponse(t *testing.T) {
 			t.Errorf("unexpected usecase arguments: context matches=%t, userID=%q", gotCtx == ctx, userID)
 		}
 		return domain.MonthlyLimit{PeriodStart: period, LimitKop: 100_000, ReservedKop: 3_000, CreditedKop: 5_000}, nil
-	}))
+	}), nil)
 
 	got, err := handler.GetMonthlyLimit(ctx, &benefitv1.GetMonthlyLimitRequest{UserId: "user-1"})
 	want := &benefitv1.GetMonthlyLimitResponse{
@@ -60,7 +60,7 @@ func TestGetMonthlyLimitMapsErrors(t *testing.T) {
 					t.Errorf("nil request produced userID %q, want empty", userID)
 				}
 				return domain.MonthlyLimit{}, fmt.Errorf("usecase: %w", tt.err)
-			}))
+			}), nil)
 			got, err := handler.GetMonthlyLimit(t.Context(), nil)
 			st := status.Convert(err)
 			if got != nil || st.Code() != tt.code || st.Message() != tt.message {

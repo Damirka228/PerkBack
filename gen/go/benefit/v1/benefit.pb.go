@@ -9,6 +9,7 @@ package benefitv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -657,12 +658,216 @@ func (x *GetMonthlyLimitResponse) GetAvailableKopecks() int64 {
 	return 0
 }
 
+type ListCashbackReservationsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCashbackReservationsRequest) Reset() {
+	*x = ListCashbackReservationsRequest{}
+	mi := &file_benefit_v1_benefit_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCashbackReservationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCashbackReservationsRequest) ProtoMessage() {}
+
+func (x *ListCashbackReservationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_benefit_v1_benefit_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCashbackReservationsRequest.ProtoReflect.Descriptor instead.
+func (*ListCashbackReservationsRequest) Descriptor() ([]byte, []int) {
+	return file_benefit_v1_benefit_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ListCashbackReservationsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *ListCashbackReservationsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListCashbackReservationsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListCashbackReservationsResponse struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Reservations  []*CashbackHistoryEntry `protobuf:"bytes,1,rep,name=reservations,proto3" json:"reservations,omitempty"`
+	NextPageToken string                  `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCashbackReservationsResponse) Reset() {
+	*x = ListCashbackReservationsResponse{}
+	mi := &file_benefit_v1_benefit_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCashbackReservationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCashbackReservationsResponse) ProtoMessage() {}
+
+func (x *ListCashbackReservationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_benefit_v1_benefit_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCashbackReservationsResponse.ProtoReflect.Descriptor instead.
+func (*ListCashbackReservationsResponse) Descriptor() ([]byte, []int) {
+	return file_benefit_v1_benefit_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ListCashbackReservationsResponse) GetReservations() []*CashbackHistoryEntry {
+	if x != nil {
+		return x.Reservations
+	}
+	return nil
+}
+
+func (x *ListCashbackReservationsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type CashbackHistoryEntry struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	OrderId         string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	PeriodStart     string                 `protobuf:"bytes,2,opt,name=period_start,json=periodStart,proto3" json:"period_start,omitempty"`
+	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	AmountKopecks   int64                  `protobuf:"varint,4,opt,name=amount_kopecks,json=amountKopecks,proto3" json:"amount_kopecks,omitempty"`
+	Status          string                 `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	DiscountKopecks *int64                 `protobuf:"varint,6,opt,name=discount_kopecks,json=discountKopecks,proto3,oneof" json:"discount_kopecks,omitempty"`
+	PayableKopecks  *int64                 `protobuf:"varint,7,opt,name=payable_kopecks,json=payableKopecks,proto3,oneof" json:"payable_kopecks,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CashbackHistoryEntry) Reset() {
+	*x = CashbackHistoryEntry{}
+	mi := &file_benefit_v1_benefit_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashbackHistoryEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashbackHistoryEntry) ProtoMessage() {}
+
+func (x *CashbackHistoryEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_benefit_v1_benefit_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashbackHistoryEntry.ProtoReflect.Descriptor instead.
+func (*CashbackHistoryEntry) Descriptor() ([]byte, []int) {
+	return file_benefit_v1_benefit_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *CashbackHistoryEntry) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *CashbackHistoryEntry) GetPeriodStart() string {
+	if x != nil {
+		return x.PeriodStart
+	}
+	return ""
+}
+
+func (x *CashbackHistoryEntry) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *CashbackHistoryEntry) GetAmountKopecks() int64 {
+	if x != nil {
+		return x.AmountKopecks
+	}
+	return 0
+}
+
+func (x *CashbackHistoryEntry) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *CashbackHistoryEntry) GetDiscountKopecks() int64 {
+	if x != nil && x.DiscountKopecks != nil {
+		return *x.DiscountKopecks
+	}
+	return 0
+}
+
+func (x *CashbackHistoryEntry) GetPayableKopecks() int64 {
+	if x != nil && x.PayableKopecks != nil {
+		return *x.PayableKopecks
+	}
+	return 0
+}
+
 var File_benefit_v1_benefit_proto protoreflect.FileDescriptor
 
 const file_benefit_v1_benefit_proto_rawDesc = "" +
 	"\n" +
 	"\x18benefit/v1/benefit.proto\x12\n" +
-	"benefit.v1\"\xa4\x01\n" +
+	"benefit.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa4\x01\n" +
 	"\x17CalculateBenefitRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\ashop_id\x18\x02 \x01(\tR\x06shopId\x12\x1f\n" +
@@ -704,18 +909,38 @@ const file_benefit_v1_benefit_proto_rawDesc = "" +
 	"\rlimit_kopecks\x18\x02 \x01(\x03R\flimitKopecks\x12)\n" +
 	"\x10reserved_kopecks\x18\x03 \x01(\x03R\x0freservedKopecks\x12)\n" +
 	"\x10credited_kopecks\x18\x04 \x01(\x03R\x0fcreditedKopecks\x12+\n" +
-	"\x11available_kopecks\x18\x05 \x01(\x03R\x10availableKopecks*\xb3\x01\n" +
+	"\x11available_kopecks\x18\x05 \x01(\x03R\x10availableKopecks\"v\n" +
+	"\x1fListCashbackReservationsRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"\x90\x01\n" +
+	" ListCashbackReservationsResponse\x12D\n" +
+	"\freservations\x18\x01 \x03(\v2 .benefit.v1.CashbackHistoryEntryR\freservations\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd5\x02\n" +
+	"\x14CashbackHistoryEntry\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12!\n" +
+	"\fperiod_start\x18\x02 \x01(\tR\vperiodStart\x129\n" +
+	"\n" +
+	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12%\n" +
+	"\x0eamount_kopecks\x18\x04 \x01(\x03R\ramountKopecks\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\tR\x06status\x12.\n" +
+	"\x10discount_kopecks\x18\x06 \x01(\x03H\x00R\x0fdiscountKopecks\x88\x01\x01\x12,\n" +
+	"\x0fpayable_kopecks\x18\a \x01(\x03H\x01R\x0epayableKopecks\x88\x01\x01B\x13\n" +
+	"\x11_discount_kopecksB\x12\n" +
+	"\x10_payable_kopecks*\xb3\x01\n" +
 	"\x15PersonalizationStatus\x12&\n" +
 	"\"PERSONALIZATION_STATUS_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1ePERSONALIZATION_STATUS_APPLIED\x10\x01\x12&\n" +
 	"\"PERSONALIZATION_STATUS_NOT_APPLIED\x10\x02\x12&\n" +
-	"\"PERSONALIZATION_STATUS_UNAVAILABLE\x10\x032\xdc\x03\n" +
+	"\"PERSONALIZATION_STATUS_UNAVAILABLE\x10\x032\xd3\x04\n" +
 	"\x0eBenefitService\x12]\n" +
 	"\x10CalculateBenefit\x12#.benefit.v1.CalculateBenefitRequest\x1a$.benefit.v1.CalculateBenefitResponse\x12Z\n" +
 	"\x0fReserveCashback\x12\".benefit.v1.ReserveCashbackRequest\x1a#.benefit.v1.ReserveCashbackResponse\x12Z\n" +
 	"\x0fConfirmCashback\x12\".benefit.v1.ConfirmCashbackRequest\x1a#.benefit.v1.ConfirmCashbackResponse\x12W\n" +
 	"\x0eCancelCashback\x12!.benefit.v1.CancelCashbackRequest\x1a\".benefit.v1.CancelCashbackResponse\x12Z\n" +
-	"\x0fGetMonthlyLimit\x12\".benefit.v1.GetMonthlyLimitRequest\x1a#.benefit.v1.GetMonthlyLimitResponseB<Z:github.com/Damirka228/PerkBack/gen/go/benefit/v1;benefitv1b\x06proto3"
+	"\x0fGetMonthlyLimit\x12\".benefit.v1.GetMonthlyLimitRequest\x1a#.benefit.v1.GetMonthlyLimitResponse\x12u\n" +
+	"\x18ListCashbackReservations\x12+.benefit.v1.ListCashbackReservationsRequest\x1a,.benefit.v1.ListCashbackReservationsResponseB<Z:github.com/Damirka228/PerkBack/gen/go/benefit/v1;benefitv1b\x06proto3"
 
 var (
 	file_benefit_v1_benefit_proto_rawDescOnce sync.Once
@@ -730,37 +955,45 @@ func file_benefit_v1_benefit_proto_rawDescGZIP() []byte {
 }
 
 var file_benefit_v1_benefit_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_benefit_v1_benefit_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_benefit_v1_benefit_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_benefit_v1_benefit_proto_goTypes = []any{
-	(PersonalizationStatus)(0),       // 0: benefit.v1.PersonalizationStatus
-	(*CalculateBenefitRequest)(nil),  // 1: benefit.v1.CalculateBenefitRequest
-	(*CalculateBenefitResponse)(nil), // 2: benefit.v1.CalculateBenefitResponse
-	(*ReserveCashbackRequest)(nil),   // 3: benefit.v1.ReserveCashbackRequest
-	(*ReserveCashbackResponse)(nil),  // 4: benefit.v1.ReserveCashbackResponse
-	(*ConfirmCashbackRequest)(nil),   // 5: benefit.v1.ConfirmCashbackRequest
-	(*ConfirmCashbackResponse)(nil),  // 6: benefit.v1.ConfirmCashbackResponse
-	(*CancelCashbackRequest)(nil),    // 7: benefit.v1.CancelCashbackRequest
-	(*CancelCashbackResponse)(nil),   // 8: benefit.v1.CancelCashbackResponse
-	(*GetMonthlyLimitRequest)(nil),   // 9: benefit.v1.GetMonthlyLimitRequest
-	(*GetMonthlyLimitResponse)(nil),  // 10: benefit.v1.GetMonthlyLimitResponse
+	(PersonalizationStatus)(0),               // 0: benefit.v1.PersonalizationStatus
+	(*CalculateBenefitRequest)(nil),          // 1: benefit.v1.CalculateBenefitRequest
+	(*CalculateBenefitResponse)(nil),         // 2: benefit.v1.CalculateBenefitResponse
+	(*ReserveCashbackRequest)(nil),           // 3: benefit.v1.ReserveCashbackRequest
+	(*ReserveCashbackResponse)(nil),          // 4: benefit.v1.ReserveCashbackResponse
+	(*ConfirmCashbackRequest)(nil),           // 5: benefit.v1.ConfirmCashbackRequest
+	(*ConfirmCashbackResponse)(nil),          // 6: benefit.v1.ConfirmCashbackResponse
+	(*CancelCashbackRequest)(nil),            // 7: benefit.v1.CancelCashbackRequest
+	(*CancelCashbackResponse)(nil),           // 8: benefit.v1.CancelCashbackResponse
+	(*GetMonthlyLimitRequest)(nil),           // 9: benefit.v1.GetMonthlyLimitRequest
+	(*GetMonthlyLimitResponse)(nil),          // 10: benefit.v1.GetMonthlyLimitResponse
+	(*ListCashbackReservationsRequest)(nil),  // 11: benefit.v1.ListCashbackReservationsRequest
+	(*ListCashbackReservationsResponse)(nil), // 12: benefit.v1.ListCashbackReservationsResponse
+	(*CashbackHistoryEntry)(nil),             // 13: benefit.v1.CashbackHistoryEntry
+	(*timestamppb.Timestamp)(nil),            // 14: google.protobuf.Timestamp
 }
 var file_benefit_v1_benefit_proto_depIdxs = []int32{
 	0,  // 0: benefit.v1.CalculateBenefitResponse.personalization_status:type_name -> benefit.v1.PersonalizationStatus
-	1,  // 1: benefit.v1.BenefitService.CalculateBenefit:input_type -> benefit.v1.CalculateBenefitRequest
-	3,  // 2: benefit.v1.BenefitService.ReserveCashback:input_type -> benefit.v1.ReserveCashbackRequest
-	5,  // 3: benefit.v1.BenefitService.ConfirmCashback:input_type -> benefit.v1.ConfirmCashbackRequest
-	7,  // 4: benefit.v1.BenefitService.CancelCashback:input_type -> benefit.v1.CancelCashbackRequest
-	9,  // 5: benefit.v1.BenefitService.GetMonthlyLimit:input_type -> benefit.v1.GetMonthlyLimitRequest
-	2,  // 6: benefit.v1.BenefitService.CalculateBenefit:output_type -> benefit.v1.CalculateBenefitResponse
-	4,  // 7: benefit.v1.BenefitService.ReserveCashback:output_type -> benefit.v1.ReserveCashbackResponse
-	6,  // 8: benefit.v1.BenefitService.ConfirmCashback:output_type -> benefit.v1.ConfirmCashbackResponse
-	8,  // 9: benefit.v1.BenefitService.CancelCashback:output_type -> benefit.v1.CancelCashbackResponse
-	10, // 10: benefit.v1.BenefitService.GetMonthlyLimit:output_type -> benefit.v1.GetMonthlyLimitResponse
-	6,  // [6:11] is the sub-list for method output_type
-	1,  // [1:6] is the sub-list for method input_type
-	1,  // [1:1] is the sub-list for extension type_name
-	1,  // [1:1] is the sub-list for extension extendee
-	0,  // [0:1] is the sub-list for field type_name
+	13, // 1: benefit.v1.ListCashbackReservationsResponse.reservations:type_name -> benefit.v1.CashbackHistoryEntry
+	14, // 2: benefit.v1.CashbackHistoryEntry.created_at:type_name -> google.protobuf.Timestamp
+	1,  // 3: benefit.v1.BenefitService.CalculateBenefit:input_type -> benefit.v1.CalculateBenefitRequest
+	3,  // 4: benefit.v1.BenefitService.ReserveCashback:input_type -> benefit.v1.ReserveCashbackRequest
+	5,  // 5: benefit.v1.BenefitService.ConfirmCashback:input_type -> benefit.v1.ConfirmCashbackRequest
+	7,  // 6: benefit.v1.BenefitService.CancelCashback:input_type -> benefit.v1.CancelCashbackRequest
+	9,  // 7: benefit.v1.BenefitService.GetMonthlyLimit:input_type -> benefit.v1.GetMonthlyLimitRequest
+	11, // 8: benefit.v1.BenefitService.ListCashbackReservations:input_type -> benefit.v1.ListCashbackReservationsRequest
+	2,  // 9: benefit.v1.BenefitService.CalculateBenefit:output_type -> benefit.v1.CalculateBenefitResponse
+	4,  // 10: benefit.v1.BenefitService.ReserveCashback:output_type -> benefit.v1.ReserveCashbackResponse
+	6,  // 11: benefit.v1.BenefitService.ConfirmCashback:output_type -> benefit.v1.ConfirmCashbackResponse
+	8,  // 12: benefit.v1.BenefitService.CancelCashback:output_type -> benefit.v1.CancelCashbackResponse
+	10, // 13: benefit.v1.BenefitService.GetMonthlyLimit:output_type -> benefit.v1.GetMonthlyLimitResponse
+	12, // 14: benefit.v1.BenefitService.ListCashbackReservations:output_type -> benefit.v1.ListCashbackReservationsResponse
+	9,  // [9:15] is the sub-list for method output_type
+	3,  // [3:9] is the sub-list for method input_type
+	3,  // [3:3] is the sub-list for extension type_name
+	3,  // [3:3] is the sub-list for extension extendee
+	0,  // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_benefit_v1_benefit_proto_init() }
@@ -769,13 +1002,14 @@ func file_benefit_v1_benefit_proto_init() {
 		return
 	}
 	file_benefit_v1_benefit_proto_msgTypes[3].OneofWrappers = []any{}
+	file_benefit_v1_benefit_proto_msgTypes[12].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_benefit_v1_benefit_proto_rawDesc), len(file_benefit_v1_benefit_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   10,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

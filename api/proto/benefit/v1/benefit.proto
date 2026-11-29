@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package benefit.v1;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "github.com/Damirka228/PerkBack/gen/go/benefit/v1;benefitv1";
 
 service BenefitService {
@@ -10,6 +12,7 @@ service BenefitService {
   rpc ConfirmCashback(ConfirmCashbackRequest) returns (ConfirmCashbackResponse);
   rpc CancelCashback(CancelCashbackRequest) returns (CancelCashbackResponse);
   rpc GetMonthlyLimit(GetMonthlyLimitRequest) returns (GetMonthlyLimitResponse);
+  rpc ListCashbackReservations(ListCashbackReservationsRequest) returns (ListCashbackReservationsResponse);
 }
 
 enum PersonalizationStatus {
@@ -74,4 +77,25 @@ message GetMonthlyLimitResponse {
   int64 reserved_kopecks = 3;
   int64 credited_kopecks = 4;
   int64 available_kopecks = 5;
+}
+
+message ListCashbackReservationsRequest {
+  string user_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListCashbackReservationsResponse {
+  repeated CashbackHistoryEntry reservations = 1;
+  string next_page_token = 2;
+}
+
+message CashbackHistoryEntry {
+  string order_id = 1;
+  string period_start = 2;
+  google.protobuf.Timestamp created_at = 3;
+  int64 amount_kopecks = 4;
+  string status = 5;
+  optional int64 discount_kopecks = 6;
+  optional int64 payable_kopecks = 7;
 }

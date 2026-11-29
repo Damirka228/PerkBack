@@ -132,7 +132,7 @@ func TestCalculateWithMatchingRule(t *testing.T) {
 			},
 		},
 	}
-	service := usecase.NewService(provider, nil, nil, userProviderTest{}, nil, 500)
+	service := usecase.NewService(provider, nil, nil, userProviderTest{}, nil, nil, 500)
 	input := usecase.CalculateInput{
 		UserID:            "user-1",
 		ShopID:            "shop-42",

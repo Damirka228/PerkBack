@@ -7,6 +7,7 @@ import (
 	benefitv1 "github.com/Damirka228/PerkBack/gen/go/benefit/v1"
 	"github.com/Damirka228/PerkBack/services/benefit-service/internal/domain"
 	"github.com/Damirka228/PerkBack/services/benefit-service/internal/usecase"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type Calculator interface {
@@ -26,20 +27,32 @@ type MonthlyLimitGetter interface {
 	GetMonthlyLimit(ctx context.Context, userID string) (domain.MonthlyLimit, error)
 }
 
+type CashbackHistoryLister interface {
+	ListCashbackReservations(ctx context.Context, userID string, pageSize int, pageToken string) (usecase.CashbackHistoryPage, error)
+}
+
 type Handler struct {
 	benefitv1.UnimplementedBenefitServiceServer
 	calculator         Calculator
 	reserver           CashbackReserver
 	setter             CashbackSetter
 	monthlyLimitGetter MonthlyLimitGetter
+	historyLister      CashbackHistoryLister
 }
 
-func NewHandler(calculator Calculator, reserver CashbackReserver, setter CashbackSetter, monthlyLimitGetter MonthlyLimitGetter) *Handler {
+func NewHandler(
+	calculator Calculator,
+	reserver CashbackReserver,
+	setter CashbackSetter,
+	monthlyLimitGetter MonthlyLimitGetter,
+	historyLister CashbackHistoryLister,
+) *Handler {
 	return &Handler{
 		calculator:         calculator,
 		reserver:           reserver,
 		setter:             setter,
 		monthlyLimitGetter: monthlyLimitGetter,
+		historyLister:      historyLister,
 	}
 }
 
@@ -127,4 +140,36 @@ func (h *Handler) GetMonthlyLimit(ctx context.Context, req *benefitv1.GetMonthly
 		CreditedKopecks:  limit.CreditedKop,
 		AvailableKopecks: limit.LimitKop - limit.ReservedKop - limit.CreditedKop,
 	}, nil
+}
+
+func (h *Handler) ListCashbackReservations(ctx context.Context, req *benefitv1.ListCashbackReservationsRequest) (*benefitv1.ListCashbackReservationsResponse, error) {
+	page, err := h.historyLister.ListCashbackReservations(ctx, req.GetUserId(), int(req.GetPageSize()), req.GetPageToken())
+	if err != nil {
+		return nil, historyError(err)
+	}
+
+	resp := &benefitv1.ListCashbackReservationsResponse{
+		Reservations:  make([]*benefitv1.CashbackHistoryEntry, 0, len(page.Entries)),
+		NextPageToken: page.NextPageToken,
+	}
+	for _, entry := range page.Entries {
+		reservation := &benefitv1.CashbackHistoryEntry{
+			OrderId:       entry.OrderID,
+			PeriodStart:   entry.PeriodStart.Format(time.DateOnly),
+			AmountKopecks: entry.AmountKop,
+			Status:        entry.Status,
+		}
+		if entry.CreatedAt != nil {
+			reservation.CreatedAt = timestamppb.New(*entry.CreatedAt)
+			if err := reservation.CreatedAt.CheckValid(); err != nil {
+				return nil, historyError(err)
+			}
+		}
+		if entry.Result != nil {
+			reservation.DiscountKopecks = &entry.Result.DiscountKop
+			reservation.PayableKopecks = &entry.Result.PayableKop
+		}
+		resp.Reservations = append(resp.Reservations, reservation)
+	}
+	return resp, nil
 }

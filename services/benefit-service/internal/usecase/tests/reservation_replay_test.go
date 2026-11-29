@@ -32,7 +32,7 @@ func TestReserveCashbackExistingReservationSkipsCalculationAndCreation(t *testin
 				// Even unavailable rules must not prevent reading a saved result.
 				provider := &optionsProviderTest{err: errors.New("rules unavailable")}
 				profiles := &userProviderTest{err: domain.ErrUserServiceUnavailable}
-				service := usecase.NewService(provider, repository, nil, profiles, nil, 500)
+				service := usecase.NewService(provider, repository, nil, profiles, nil, nil, 500)
 
 				got, err := service.ReserveCashback(ctx, "order-1", input)
 				if err != nil || got != *repository.existing || got.Result != nil {
@@ -81,7 +81,7 @@ func TestReserveCashbackCanceledReservationRejectsReplay(t *testing.T) {
 				err:      errors.New("must not create another reservation"),
 			}
 			provider := &optionsProviderTest{err: errors.New("must not recalculate canceled order")}
-			service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, 500)
+			service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, nil, 500)
 			before := *repository.existing
 
 			got, err := service.ReserveCashback(ctx, "order-1", input)
@@ -110,7 +110,7 @@ func TestReserveCashbackRepeatAfterRulesChangeReturnsSavedResult(t *testing.T) {
 		Result: &domain.ReservationResult{DiscountKop: 7_000, PayableKop: 93_000, ReservedCashbackKop: 2_000},
 	}
 	repository := &fakeCashbackReserver{created: want}
-	service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, 500)
+	service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, nil, 500)
 
 	first, err := service.ReserveCashback(ctx, "order-1", input)
 	if err != nil || !reflect.DeepEqual(first, want) {
@@ -143,7 +143,7 @@ func TestReserveCashbackExistingOrderRejectsAnotherUser(t *testing.T) {
 			AmountKop: 2_000, Status: "reserved",
 		},
 	}
-	service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, 500)
+	service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, nil, 500)
 
 	got, err := service.ReserveCashback(ctx, "order-1", reservationInput())
 	if got != (domain.CashbackReservation{}) || !errors.Is(err, domain.ErrNotUserID) {
@@ -170,7 +170,7 @@ func TestReserveCashbackLookupErrorStopsOperation(t *testing.T) {
 			repository := &fakeCashbackReserver{
 				lookupErr: fmt.Errorf("lookup failed: %w", tt.err),
 			}
-			service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, 500)
+			service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, nil, 500)
 
 			got, err := service.ReserveCashback(ctx, "order-1", reservationInput())
 			if got != (domain.CashbackReservation{}) || !errors.Is(err, tt.err) {
@@ -191,7 +191,7 @@ func TestReserveCashbackWrappedNotFoundContinuesCreation(t *testing.T) {
 		lookupErr: fmt.Errorf("lookup order: %w", domain.ErrReservationNotFound),
 		created:   domain.CashbackReservation{AmountKop: 2_000, Status: "reserved"},
 	}
-	service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, 500)
+	service := usecase.NewService(provider, repository, nil, &userProviderTest{}, nil, nil, 500)
 
 	got, err := service.ReserveCashback(ctx, "order-1", reservationInput())
 	if err != nil || got != repository.created {
