@@ -1,4 +1,4 @@
-package middleware_test
+package grpcmiddleware_test
 
 import (
 	"bytes"
@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	benefitv1 "github.com/Damirka228/PerkBack/gen/go/benefit/v1"
-	"github.com/Damirka228/PerkBack/services/benefit-service/internal/handlers/middleware"
+	"github.com/Damirka228/PerkBack/internal/grpcmiddleware"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -64,7 +64,7 @@ func TestRecoveryPassesHandlerResult(t *testing.T) {
 				return tc.response, tc.err
 			}
 
-			got, err := middleware.Recovery(log)(ctx, request, info, handler)
+			got, err := grpcmiddleware.Recovery(log)(ctx, request, info, handler)
 			if got != tc.response {
 				t.Errorf("response = %v, want the original response %v", got, tc.response)
 			}
@@ -99,7 +99,7 @@ func TestRecoveryPanic(t *testing.T) {
 		panic(panicErr)
 	}
 
-	recovery := middleware.Recovery(log)
+	recovery := grpcmiddleware.Recovery(log)
 	response, err := recovery(ctx, request, info, handler)
 	if response != nil {
 		t.Errorf("response = %v, want nil after panic", response)
