@@ -4,11 +4,12 @@ GO ?= go
 PROTOC ?= protoc
 CONFIG ?= services/benefit-service/configs/local.yaml
 
-.PHONY: help run build fmt fmt-check vet test test-postgres test-kafka check proto
+.PHONY: help run demo build fmt fmt-check vet test test-postgres test-kafka check proto
 
 help:
 	@printf '%s\n' \
 		'make run        - Run benefit-service (HTTP + gRPC)' \
+		'make demo       - Demonstrate concurrent reservations on the running local stack' \
 		'make build      - Check that all Go packages build' \
 		'make fmt        - Format Go files' \
 		'make fmt-check  - Check Go formatting without changing files' \
@@ -21,6 +22,9 @@ help:
 
 run:
 	$(GO) run ./services/benefit-service/cmd/server -config "$(CONFIG)"
+
+demo:
+	$(GO) run ./cmd/demo
 
 build:
 	$(GO) build ./...
