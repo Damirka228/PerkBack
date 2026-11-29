@@ -153,23 +153,31 @@ func (h *Handler) ListCashbackReservations(ctx context.Context, req *benefitv1.L
 		NextPageToken: page.NextPageToken,
 	}
 	for _, entry := range page.Entries {
-		reservation := &benefitv1.CashbackHistoryEntry{
-			OrderId:       entry.OrderID,
-			PeriodStart:   entry.PeriodStart.Format(time.DateOnly),
-			AmountKopecks: entry.AmountKop,
-			Status:        entry.Status,
-		}
-		if entry.CreatedAt != nil {
-			reservation.CreatedAt = timestamppb.New(*entry.CreatedAt)
-			if err := reservation.CreatedAt.CheckValid(); err != nil {
-				return nil, historyError(err)
-			}
-		}
-		if entry.Result != nil {
-			reservation.DiscountKopecks = &entry.Result.DiscountKop
-			reservation.PayableKopecks = &entry.Result.PayableKop
+		reservation, err := toProtoHistoryEntry(entry)
+		if err != nil {
+			return nil, historyError(err)
 		}
 		resp.Reservations = append(resp.Reservations, reservation)
 	}
 	return resp, nil
+}
+
+func toProtoHistoryEntry(entry domain.CashbackHistoryEntry) (*benefitv1.CashbackHistoryEntry, error) {
+	reservation := &benefitv1.CashbackHistoryEntry{
+		OrderId:       entry.OrderID,
+		PeriodStart:   entry.PeriodStart.Format(time.DateOnly),
+		AmountKopecks: entry.AmountKop,
+		Status:        entry.Status,
+	}
+	if entry.CreatedAt != nil {
+		reservation.CreatedAt = timestamppb.New(*entry.CreatedAt)
+		if err := reservation.CreatedAt.CheckValid(); err != nil {
+			return nil, err
+		}
+	}
+	if entry.Result != nil {
+		reservation.DiscountKopecks = &entry.Result.DiscountKop
+		reservation.PayableKopecks = &entry.Result.PayableKop
+	}
+	return reservation, nil
 }

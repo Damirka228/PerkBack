@@ -148,7 +148,7 @@ func TestReserveCashbackChoosesBestOptionUsingRemainingLimitIntegration(t *testi
 		order string
 		want  domain.ReservationResult
 	}{{"order-1", first}, {"order-2", second}} {
-		got, err := fixture.GetReservByOrderID(ctx, saved.order)
+		got, err := fixture.GetReservationByOrderID(ctx, saved.order)
 		assertResult("lookup "+saved.order, got, err, saved.want)
 	}
 

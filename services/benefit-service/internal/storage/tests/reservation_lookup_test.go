@@ -11,7 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-func TestGetReservByOrderIDReadsExactOrderWithoutWritesIntegration(t *testing.T) {
+func TestGetReservationByOrderIDReadsExactOrderWithoutWritesIntegration(t *testing.T) {
 	for _, status := range []string{"reserved", "credited", "canceled"} {
 		t.Run(status, func(t *testing.T) {
 			fixture := newIntegrationStorage(t)
@@ -46,20 +46,20 @@ func TestGetReservByOrderIDReadsExactOrderWithoutWritesIntegration(t *testing.T)
 
 			for _, want := range reservations {
 				for range 2 {
-					got, err := fixture.GetReservByOrderID(ctx, want.OrderID)
+					got, err := fixture.GetReservationByOrderID(ctx, want.OrderID)
 					if err != nil {
-						t.Fatalf("GetReservByOrderID(%q): %v", want.OrderID, err)
+						t.Fatalf("GetReservationByOrderID(%q): %v", want.OrderID, err)
 					}
 					if got.UserID != want.UserID || got.PeriodStart.Format(time.DateOnly) != want.Period ||
 						got.AmountKop != want.Amount || got.Status != want.Status {
-						t.Errorf("GetReservByOrderID(%q) = %+v, want %+v", want.OrderID, got, want)
+						t.Errorf("GetReservationByOrderID(%q) = %+v, want %+v", want.OrderID, got, want)
 					}
 					if got.Result != nil {
-						t.Errorf("GetReservByOrderID(%q) returned result details for a legacy row: %+v", want.OrderID, got.Result)
+						t.Errorf("GetReservationByOrderID(%q) returned result details for a legacy row: %+v", want.OrderID, got.Result)
 					}
 				}
 			}
-			got, err := fixture.GetReservByOrderID(ctx, "missing-order")
+			got, err := fixture.GetReservationByOrderID(ctx, "missing-order")
 			if got != (domain.CashbackReservation{}) || !errors.Is(err, domain.ErrReservationNotFound) {
 				t.Fatalf("missing order = (%+v, %v), want empty result and ErrReservationNotFound", got, err)
 			}
@@ -68,11 +68,11 @@ func TestGetReservByOrderIDReadsExactOrderWithoutWritesIntegration(t *testing.T)
 	}
 }
 
-func TestGetReservByOrderIDMissingDoesNotCreateRowsIntegration(t *testing.T) {
+func TestGetReservationByOrderIDMissingDoesNotCreateRowsIntegration(t *testing.T) {
 	fixture := newIntegrationStorage(t)
-	got, err := fixture.GetReservByOrderID(storageTestContext(t), "missing-order")
+	got, err := fixture.GetReservationByOrderID(storageTestContext(t), "missing-order")
 	if got != (domain.CashbackReservation{}) || !errors.Is(err, domain.ErrReservationNotFound) {
-		t.Fatalf("GetReservByOrderID() = (%+v, %v), want empty result and ErrReservationNotFound", got, err)
+		t.Fatalf("GetReservationByOrderID() = (%+v, %v), want empty result and ErrReservationNotFound", got, err)
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		t.Error("lookup leaked pgx.ErrNoRows instead of the domain error")
@@ -80,7 +80,7 @@ func TestGetReservByOrderIDMissingDoesNotCreateRowsIntegration(t *testing.T) {
 	assertReservationState(t, fixture, nil, nil)
 }
 
-func TestGetReservByOrderIDPreservesDatabaseErrorIntegration(t *testing.T) {
+func TestGetReservationByOrderIDPreservesDatabaseErrorIntegration(t *testing.T) {
 	fixture := newIntegrationStorage(t)
 	ctx := storageTestContext(t)
 	// Break only the isolated schema's SELECT, without changing production SQL.
@@ -89,23 +89,23 @@ func TestGetReservByOrderIDPreservesDatabaseErrorIntegration(t *testing.T) {
 	`); err != nil {
 		t.Fatal(err)
 	}
-	got, err := fixture.GetReservByOrderID(ctx, "order-1")
+	got, err := fixture.GetReservationByOrderID(ctx, "order-1")
 	var pgErr *pgconn.PgError
 	if got != (domain.CashbackReservation{}) || !errors.As(err, &pgErr) || pgErr.Code != "42703" {
-		t.Fatalf("GetReservByOrderID() = (%+v, %v), want empty result and undefined-column error", got, err)
+		t.Fatalf("GetReservationByOrderID() = (%+v, %v), want empty result and undefined-column error", got, err)
 	}
 	if errors.Is(err, domain.ErrReservationNotFound) {
 		t.Error("a database failure must not be reported as a missing reservation")
 	}
 }
 
-func TestGetReservByOrderIDCanceledContextIntegration(t *testing.T) {
+func TestGetReservationByOrderIDCanceledContextIntegration(t *testing.T) {
 	fixture := newIntegrationStorage(t)
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	got, err := fixture.GetReservByOrderID(ctx, "order-1")
+	got, err := fixture.GetReservationByOrderID(ctx, "order-1")
 	if got != (domain.CashbackReservation{}) || !errors.Is(err, context.Canceled) {
-		t.Fatalf("GetReservByOrderID() = (%+v, %v), want empty result and context.Canceled", got, err)
+		t.Fatalf("GetReservationByOrderID() = (%+v, %v), want empty result and context.Canceled", got, err)
 	}
 	if errors.Is(err, domain.ErrReservationNotFound) {
 		t.Error("context cancellation must not be reported as a missing reservation")

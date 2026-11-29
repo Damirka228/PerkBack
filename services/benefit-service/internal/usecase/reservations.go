@@ -18,7 +18,7 @@ func (s *Service) ReserveCashback(ctx context.Context, orderID string, input Cal
 	if err := validateReservations(orderID, input.UserID); err != nil {
 		return domain.CashbackReservation{}, fmt.Errorf("validate get reserv: %w", err)
 	}
-	reservCashback, err := s.cashbackReserver.GetReservByOrderID(ctx, orderID)
+	reservCashback, err := s.cashbackReserver.GetReservationByOrderID(ctx, orderID)
 	switch {
 	case err == nil:
 		if input.UserID != reservCashback.UserID {

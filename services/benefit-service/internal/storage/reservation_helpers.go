@@ -138,14 +138,19 @@ func findReservation(ctx context.Context, tx pgx.Tx, orderID string) (cashbackRe
 	if err != nil {
 		return cashbackReservation{}, err
 	}
-	if discount != nil && payable != nil {
-		reservation.result = &domain.ReservationResult{
-			DiscountKop:         *discount,
-			PayableKop:          *payable,
-			ReservedCashbackKop: reservation.amountKopecks,
-		}
-	}
+	reservation.result = reservationResultFromColumns(reservation.amountKopecks, discount, payable)
 	return reservation, err
+}
+
+func reservationResultFromColumns(amount int64, discount, payable *int64) *domain.ReservationResult {
+	if discount == nil || payable == nil {
+		return nil
+	}
+	return &domain.ReservationResult{
+		DiscountKop:         *discount,
+		PayableKop:          *payable,
+		ReservedCashbackKop: amount,
+	}
 }
 
 func saveReservation(ctx context.Context, tx pgx.Tx, orderID, userID string, periodStart time.Time, result domain.ReservationResult) error {

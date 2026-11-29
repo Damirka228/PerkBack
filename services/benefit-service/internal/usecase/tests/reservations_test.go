@@ -33,7 +33,7 @@ type reservationLookupCall struct {
 	orderID string
 }
 
-func (f *fakeCashbackReserver) GetReservByOrderID(ctx context.Context, orderID string) (domain.CashbackReservation, error) {
+func (f *fakeCashbackReserver) GetReservationByOrderID(ctx context.Context, orderID string) (domain.CashbackReservation, error) {
 	f.lookupCalls = append(f.lookupCalls, reservationLookupCall{ctx, orderID})
 	if f.lookupErr != nil {
 		return domain.CashbackReservation{}, f.lookupErr
